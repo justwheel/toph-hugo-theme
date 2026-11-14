@@ -8,7 +8,7 @@ It covers behavior that holds for any downstream site; site-specific editorial p
 
 Toph is a lightweight, responsive Hugo theme for biography and portfolio sites, built on Bootstrap 5.3 and licensed MPL-2.0. It features project profiles, dynamic footer badges, a data-driven social media system, blogging with taxonomy support, and Schema.org SEO.
 
-- **Hugo minimum version**: 0.166.0 Extended (required for `resources.Publish` and contextual `.Render`); local development and CI are currently pinned to 0.169.0
+- **Hugo minimum version**: 0.166.0 Extended (required for `resources.Publish` and contextual `.Render`); local development and CI are currently pinned to 0.170.0
 - **Bootstrap CSS**: 5.3.8, vendored at `assets/vendor/bootstrap/bootstrap.min.css` — bumping it is a manual chore (see "External resources")
 - **Bootstrap JS**: 5.3.8 via CDN, loaded with `defer` at end of body by `partials/footer.html`
 - **Bootstrap Icons**: 1.11.3, vendored at `assets/vendor/bootstrap-icons/` with both font formats and the upstream MIT license

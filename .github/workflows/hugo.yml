@@ -24,7 +24,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      HUGO_VERSION: "0.169.0"
+      HUGO_VERSION: "0.170.0"
       DART_SASS_VERSION: "1.101.0"
     steps:
       - name: Checkout
@@ -49,7 +49,7 @@ jobs:
         run: |
           curl --fail --silent --show-error --location \
             --output ${{ runner.temp }}/hugo.deb \
-            https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_extended_${HUGO_VERSION}_linux-amd64.deb
+            https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_${HUGO_VERSION}_linux-amd64.deb
           sudo dpkg -i ${{ runner.temp }}/hugo.deb
 
       - name: Cache Dart Sass
