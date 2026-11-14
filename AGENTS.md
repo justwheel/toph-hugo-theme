@@ -483,6 +483,12 @@ In `head.html`, the `partials/font-weight.html` helper normalizes clean numeric 
 Unconfigured heading weights default to `"500"` in `head.html` to preserve Bootstrap typography parity rather than inheriting body weight (`400`).
 All headings (`h1` and `h2`–`h6`, `#toctitle`, `.navbar-brand`) and `body` are bound in `_global.css` and `_nav.css` to ensure a consistent sitewide typographic hierarchy.
 
+### Body text size
+
+`body` sets `font-size: 1.0625rem` in `base/_global.css`, one step above Bootstrap's `1rem` (16px to 17px), because the theme targets biography and blog layouts whose pages are mostly prose.
+The size sits on `body` rather than on `html` because headings, the tags word cloud, and Bootstrap's spacing utilities are all expressed in `rem`: raising the root would rescale the whole hierarchy instead of nudging the body copy.
+A site that wants the Bootstrap baseline back overrides `body`'s `font-size`; overriding the root would move everything at once.
+
 ### Deterministic multilingual builds
 
 Site configurations defining multiple languages must provide explicit `weight:` values for each language under `languages:` (e.g., `en: 1`, `ar: 2`, `hi: 3`, `es: 4`).

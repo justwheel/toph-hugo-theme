@@ -5,6 +5,9 @@ body {
   color: var(--text-body);
   font-family: var(--default-font), sans-serif;
   font-weight: var(--default-font-weight, normal);
+  /* Bootstrap sizes body text at 1rem. One step up nudges the prose without
+     touching the rem-based heading scale or spacing. */
+  font-size: 1.0625rem;
 }
 
 h1 {
