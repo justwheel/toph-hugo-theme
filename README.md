@@ -13,6 +13,10 @@ Toph: a lightweight, responsive theme for a biography site, for use with [Hugo](
 > **Hugo 0.166.0 or later is required.**
 > Toph uses Hugo's contextual [`.Render`](https://gohugo.io/methods/page/render/) content views, [`resources.Publish`](https://gohugo.io/functions/resources/publish/), and [`css.Build`](https://gohugo.io/functions/css/build/) with [`vars`](https://gohugo.io/functions/css/build/#vars).
 > Older Hugo versions will fail to build.
+>
+> Development and CI currently test with **0.170.0**, the release that replaced the extended edition with a single Hugo binary, so there is no edition to select.
+> The 0.166.0 figure above is the support floor for downstream sites, not the tested version.
+> Toph contains no Sass; `css.Build` needs no transpiler, so [Dart Sass](https://gohugo.io/functions/css/sass/#installation-overview) is only required if you add Sass of your own.
 
 
 ## Features

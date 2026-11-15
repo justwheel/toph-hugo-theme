@@ -8,7 +8,8 @@ It covers behavior that holds for any downstream site; site-specific editorial p
 
 Toph is a lightweight, responsive Hugo theme for biography and portfolio sites, built on Bootstrap 5.3 and licensed MPL-2.0. It features project profiles, dynamic footer badges, a data-driven social media system, blogging with taxonomy support, and Schema.org SEO.
 
-- **Hugo minimum version**: 0.166.0 Extended (required for `resources.Publish` and contextual `.Render`); local development and CI are currently pinned to 0.170.0
+- **Hugo minimum version**: 0.166.0 (required for `resources.Publish` and contextual `.Render`); local development and CI are currently pinned to 0.170.0
+- **Hugo editions**: as of 0.170.0 there is one Hugo binary and no extended edition — LibSass was the only remaining reason for it. `hugo.IsExtended` still exists but always returns `false`, and the `hugoVersion.extended` module setting is deprecated and has no effect, so never gate a build or a template on either. Nothing here compiles Sass: `css.Build` resolves `@import` and injects vars without a transpiler, so Dart Sass is installed in CI only for downstream sites that add Sass of their own
 - **Bootstrap CSS**: 5.3.8, vendored at `assets/vendor/bootstrap/bootstrap.min.css` — bumping it is a manual chore (see "External resources")
 - **Bootstrap JS**: 5.3.8 via CDN, loaded with `defer` at end of body by `partials/footer.html`
 - **Bootstrap Icons**: 1.11.3, vendored at `assets/vendor/bootstrap-icons/` with both font formats and the upstream MIT license
@@ -47,7 +48,7 @@ Asciidoctor must be installed for `.adoc` content (`gem install asciidoctor`).
 
 The GitHub Actions workflow (`.github/workflows/hugo.yml`) runs on all pushes and PRs targeting `main`:
 
-1. Installs Hugo Extended, Dart Sass, Node.js 24, pa11y-ci, serve, and Asciidoctor
+1. Installs Hugo, Dart Sass, Node.js 24, pa11y-ci, serve, and Asciidoctor
 2. Builds the site with the GitHub Pages baseURL
 3. **Verifies the `/llms.txt` feature** with `.github/scripts/llms_fixture.sh`: the enabled checker runs against the build step's artifact, then one small generated site covers the three opt-out values, exact language selection, and a `render: link` page that must stay unindexed and unpublished (see "Machine-readable index and source files")
 4. **Rebuilds with `--baseURL http://localhost:3000/`** for Pa11y (critical — without this, Chromium fetches stale CSS from the deployed site instead of freshly built assets)
