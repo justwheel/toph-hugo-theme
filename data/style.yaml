@@ -179,6 +179,14 @@ bs:
     border-color: "var(--border-light)"
     code-color: "#e685b5"
 
+# Form required-field marker. A text color, checked at 5.2:1 or better on
+# the lightest surface it can land on in each mode.
+form:
+  light:
+    error: "#b02a37"
+  dark:
+    error: "#f1959f"
+
 # Print palette. Light-only on purpose: paper does not change with the
 # color mode, so these values must never be overridden by the dark
 # `<style>` block in `head.html`.

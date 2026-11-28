@@ -1,0 +1,61 @@
+{{- /*
+  form.html — render a form defined in data/forms.yaml.
+
+  Argument: dict
+    "name"     (required) key of the form in data/forms.yaml
+    "page"     (required) the page the form is placed on; `.Page` in a shortcode
+    "ordinal"  (optional) the form's position on the page, used only to keep
+               element ids unique when the same page holds several forms
+
+  Authors place a form with the `form` shortcode. A layout can call this
+  partial directly:  {{ partial "form.html" (dict "name" "newsletter" "page" .) }}
+
+  The form is a plain <form method="post">: it needs no JavaScript and works
+  with any backend that accepts a urlencoded POST. See README.md, "Forms",
+  for the data schema and for how to customize a field's markup.
+*/ -}}
+{{- $key := .name -}}
+{{- $page := .page -}}
+{{- $cfg := partialCached "form/config.html" $key $key -}}
+{{- if $cfg.ok -}}
+  {{- $form := $cfg.form -}}
+  {{- /* Hashing path and ordinal, not just ordinal, matters because the
+       biography layout can embed other pages, so two embedded pages could
+       each put a form at ordinal 0. */ -}}
+  {{- $uid := printf "toph-form-%s-%s" $key (substr (md5 (printf "%s#%v" $page.Path (.ordinal | default 0))) 0 6) -}}
+  {{- $inline := eq $form.layout "inline" -}}
+  {{- $title := partial "form/text.html" $form.title -}}
+  {{- $description := partial "form/text.html" $form.description -}}
+  {{- $submit := partial "form/text.html" $form.submit | default (i18n "forms.submit") -}}
+  {{- $note := partial "form/text.html" $form.note -}}
+
+<section class="toph-form"{{ if $title }} aria-labelledby="{{ $uid }}-title"{{ else }} aria-label="{{ $submit }}"{{ end }}>
+  {{- with $title }}<p class="toph-form__title" id="{{ $uid }}-title">{{ . }}</p>{{ end }}
+  {{- with $description }}<p class="toph-form__description">{{ . }}</p>{{ end }}
+  <form id="{{ $uid }}" method="post" action="{{ $form.action }}">
+    <div class="row g-3{{ if $inline }} align-items-end{{ end }}">
+      {{- range $form.fields -}}
+        {{- partial "form/field.html" (dict "form" $form "field" . "uid" $uid "inline" $inline) -}}
+      {{- end -}}
+      <div class="{{ if $inline }}col-12 col-md-auto{{ else }}col-12{{ end }}">
+        <button type="submit" class="btn toph-form__submit">{{ $submit }}</button>
+      </div>
+    </div>
+
+    {{- /* What the server needs to route a submission: `form` is the
+         data/forms.yaml key, so no separate "list" field is needed. */}}
+    <input type="hidden" name="form" value="{{ $key }}">
+    <input type="hidden" name="page" value="{{ $page.Permalink }}">
+    <input type="hidden" name="lang" value="{{ site.Language.Lang }}">
+
+    {{- /* Honeypot. Hidden from sight with Bootstrap's `visually-hidden` (not
+         a negative offset, which creates a horizontal scrollbar in RTL) and
+         from assistive technology with aria-hidden. A person never fills it. */}}
+    <div class="visually-hidden" aria-hidden="true">
+      <label>{{ i18n "forms.leave_empty" }} <input type="text" name="hp_website" value="" tabindex="-1" autocomplete="off"></label>
+    </div>
+
+    {{- with $note }}<p class="toph-form__note">{{ . }}</p>{{ end }}
+  </form>
+</section>
+{{- end -}}

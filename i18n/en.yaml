@@ -7,6 +7,14 @@
 - footer:
     find_this_site: source code
 
+- forms:
+    choose: "Choose…"
+    in_feed: "Open this page on the website to use the form."
+    leave_empty: "Leave this field empty"
+    new_tab: "opens in a new tab"
+    required: "required"
+    submit: "Submit"
+
 - hero:
     about: About
     photo: Picture of

@@ -36,6 +36,7 @@ Toph: a lightweight, responsive theme for a biography site, for use with [Hugo](
 - [Multilingual support](#internationalization) (English, Spanish, Arabic with RTL, Hindi)
 - First-class support for both Markdown and AsciiDoc content
 - [Search engine optimization](#search-engine-optimization): meta description, canonical URL, hreflang, structured data (WebSite, Person, Article, BreadcrumbList JSON-LD)
+- Opt-in [forms](#forms) (newsletter, contact, anything) that submit as a plain POST to a URL you choose, with a honeypot and per-language text
 - Opt-in [machine-readable index and source files](#machine-readable-index-and-source-files): `/llms.txt` plus unmodified copies of every published Markdown and AsciiDoc file
 - 404 page with localized "Return to homepage" link
 - [Print-friendly output](#print-stylesheet) with page numbering
@@ -585,6 +586,123 @@ The `id` parameter must match a content page's `tweet_id` front matter field.
 The card displays the author's profile photo from the `avatar` front matter field.
 If not set, it falls back to the site's default image (`params.images[0]`).
 
+### Forms
+
+Toph renders forms that submit to a URL you choose.
+Toph stores nothing: the server behind that URL decides what to do with a submission, so it can be a serverless function, a hosted form backend, or a server of your own.
+A site has no forms until it adds a `data/forms.yaml`, and a form appears only on a page where an author places it.
+
+#### Define a form
+
+Each top-level key in `data/forms.yaml` is one form.
+The key is its name.
+
+```yaml
+newsletter:
+  action: https://example.com/subscribe
+  layout: inline
+  title: { en: Get new posts by email, es: Recibe las nuevas entradas }
+  submit: Subscribe
+  fields:
+    - name: email
+      type: email
+      required: true
+      label: { en: Email address, es: Correo electrónico }
+```
+
+[`exampleSite/data/forms.yaml`](exampleSite/data/forms.yaml) defines two working forms; the full schema is below.
+
+#### Place a form
+
+```markdown
+{{< form name="newsletter" >}}
+```
+
+Put the shortcode on a line of its own.
+It works the same in Markdown and AsciiDoc.
+From a layout, use `{{ partial "form.html" (dict "name" "newsletter" "page" .) }}`.
+In an RSS feed the shortcode becomes a link back to the page, because a feed reader cannot submit a form.
+
+#### Form options
+
+| Option | Description |
+|--------|-------------|
+| `action` | **Required.** The URL to POST to. Must be `https://`; `http://` is accepted only for `localhost` |
+| `fields` | **Required.** A list of fields |
+| `title`, `description`, `note` | Heading, intro paragraph, and small print under the button |
+| `submit` | Button text |
+| `layout` | `stacked` (default) or `inline`, which puts the fields and the button on one row from the `md` breakpoint up |
+
+#### Field options
+
+| Option | Description |
+|--------|-------------|
+| `name` | **Required.** The submitted name. Letters, digits, `-`, `_` |
+| `type` | `text` (default), `email`, `tel`, `url`, `number`, `textarea`, `select`, `checkbox` |
+| `label` | **Required.** |
+| `required` | `true` or `false` |
+| `placeholder`, `help` | Placeholder, and a hint linked to the control for screen readers |
+| `value`, `checked` | Initial value; for a single checkbox, start ticked |
+| `autocomplete` | Defaults to `email`, `tel` or `url` for those types |
+| `width` | 1 to 12. Column span from the `md` breakpoint up; full width on a phone |
+| `options` | For `select`: a list of maps with `value` and `label` |
+| `link` | For a single checkbox: `{ text, url }` appended to the label, e.g. a privacy policy |
+| `rows`, `maxlength` | Passed to a `textarea` |
+
+Text options accept a string or a map of language codes, and fall back to the site's default language when one is missing:
+
+```yaml
+label: { en: Email address, es: Correo electrónico }
+```
+
+#### What the server receives
+
+The body is `application/x-www-form-urlencoded`, which keeps the request a CORS "simple request": no preflight, so the server needs no `OPTIONS` handler.
+Besides your fields, every submission carries:
+
+| Field | Meaning |
+|-------|---------|
+| `form` | The form's key, e.g. `newsletter`. Route on this; there is no need for a separate "list" field |
+| `page` | Permalink of the page the form was on |
+| `lang` | Language of that page |
+| `hp_website` | The honeypot, rendered invisibly. A person never fills it in, so reject a non-empty value |
+
+Do not name a field after one of these; the build fails if you do.
+
+#### Security
+
+Everything the browser sends, a script can send too, so **validation belongs on the server**.
+`required`, `type: email`, and the honeypot are conveniences and cheap bot filters, not protection.
+
+What Toph does on its side:
+
+- The build fails for an `action` that is not HTTPS or has no host, and for a malformed field, so a bad definition never ships.
+- Authored text and values are escaped by Hugo, and nothing in the form feature uses `safeHTML`, `safeJS` or `safeURL`.
+- No third-party script or request is added to the page; the form is a plain `<form method="post">`.
+
+If your site sets a Content Security Policy, allow the endpoint in `form-action`.
+Toph has no CAPTCHA support yet.
+
+#### Without JavaScript
+
+The form is a plain `<form method="post">`, so JavaScript is not required for it to work, and Toph ships no form-submission script of its own.
+The browser navigates to the server's reply, so the endpoint should answer with a page or a redirect.
+
+#### Custom rendering
+
+Two levels, from least to most work:
+
+1. **CSS.** Styles live in `assets/css/components/_form.css`. Override them from your site's stylesheet using the classes `toph-form`, `toph-form__title`, `toph-form__field`, and `toph-form__submit`.
+2. **Override the partial.** There is no per-field override hook; a site that needs different field markup overrides `layouts/partials/form.html` or `layouts/partials/form/field.html` directly, the normal Hugo way.
+   `layouts/partials/form/field.html` is the reference implementation.
+   Use `partial "form/text.html" .field.label` to resolve per-language text.
+
+#### Accessibility
+
+Every control has a real `<label>`, required fields are announced as "required", and hints are linked with `aria-describedby`.
+The honeypot is hidden with `visually-hidden` and `aria-hidden`, and is removed from the tab order.
+Forms are hidden in print.
+
 ### CSS architecture
 
 Toph uses Hugo's `css.Build` function to bundle modular CSS files into a single stylesheet at build time.
@@ -594,7 +712,7 @@ The source CSS is organized under `assets/css/` in four directories:
 assets/css/
   main.css                 @import entrypoint (no rules, only imports)
   base/                    Variables, global styles, navbar, main content area
-  components/              Cover image, hero, blockquotes & verses, PDF download, tweet archive, team card grid, post metadata, post nav, code blocks, footer
+  components/              Cover image, hero, blockquotes & verses, PDF download, forms, tweet archive, team card grid, post metadata, post nav, code blocks, footer
   taxonomy/                Sort controls, term excerpts, categories grid, tags word cloud
   blog/                    Recent posts, blog archive accordion
 ```
