@@ -179,6 +179,16 @@ bs:
     border-color: "var(--border-light)"
     code-color: "#e685b5"
 
+# Form feedback. `error` and `success` are text colors, checked at 5.2:1 or
+# better on the lightest surface they can land on in each mode.
+form:
+  light:
+    error: "#b02a37"
+    success: "#146c43"
+  dark:
+    error: "#f1959f"
+    success: "#75b798"
+
 # Print palette. Light-only on purpose: paper does not change with the
 # color mode, so these values must never be overridden by the dark
 # `<style>` block in `head.html`.

@@ -1,0 +1,18 @@
+{{- /*
+  form/option.html — normalize one entry of an `options` list.
+
+  An option is a plain value ("blog") or a map ({value: blog, label: ...}).
+  Returns dict "value" "label" (both strings). `cond` is no help here: it
+  evaluates both branches, and `.value` on a string is an error.
+*/ -}}
+{{- $o := . -}}
+{{- $value := "" -}}
+{{- $label := "" -}}
+{{- if reflect.IsMap $o -}}
+  {{- $value = printf "%v" $o.value -}}
+  {{- $label = partial "form/text.html" (or $o.label $o.value) -}}
+{{- else -}}
+  {{- $value = printf "%v" $o -}}
+  {{- $label = $value -}}
+{{- end -}}
+{{- return (dict "value" $value "label" $label) -}}

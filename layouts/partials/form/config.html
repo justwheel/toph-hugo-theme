@@ -1,0 +1,177 @@
+{{- /*
+  form/config.html — look up one form in data/forms.yaml and validate it.
+
+  Argument: the form key (a string).
+  Returns:  dict "ok" bool, "form" map. When "ok" is false the caller must
+            render nothing; every problem has already been reported.
+
+  Nothing here depends on the rendering language, so the result is safe to
+  cache per key (`partialCached`). Text that varies by language is resolved at
+  render time by form/text.html.
+
+  `errorf` fails the build without halting the template, so problems are
+  collected first and reported together. A form that fails validation is never
+  rendered: an `action` that is not HTTPS would otherwise ship to visitors.
+*/ -}}
+{{- $key := . -}}
+{{- $errs := slice -}}
+{{- $raw := dict -}}
+{{- $honeypot := "hp_website" -}}
+
+{{- $types := slice "text" "email" "tel" "url" "number" "textarea" "select" "radio" "checkbox" "hidden" -}}
+{{- /* Names the theme itself submits; a field using one would be overwritten.
+       The honeypot name is added below once it is known. */ -}}
+{{- $reserved := slice "form" "page" "lang" "elapsed_ms" -}}
+
+{{- if ne (printf "%T" $key) "string" -}}
+  {{- $errs = $errs | append "the form name must be a string" -}}
+{{- else if not (findRE `^[a-z][a-z0-9_-]*$` $key) -}}
+  {{- $errs = $errs | append "the form name must be lowercase letters, digits, `-` or `_`, starting with a letter" -}}
+{{- else if not (reflect.IsMap hugo.Data.forms) -}}
+  {{- $errs = $errs | append "is not defined: this site has no data/forms.yaml" -}}
+{{- else if not (isset hugo.Data.forms $key) -}}
+  {{- $defined := slice -}}
+  {{- range $k, $_ := hugo.Data.forms -}}{{- $defined = $defined | append $k -}}{{- end -}}
+  {{- $errs = $errs | append (printf "is not defined in data/forms.yaml (defined: %s)" (delimit (sort $defined) ", ")) -}}
+{{- else -}}
+  {{- $raw = index hugo.Data.forms $key -}}
+{{- end -}}
+
+{{- if and (eq (len $errs) 0) (not (reflect.IsMap $raw)) -}}
+  {{- $errs = $errs | append "must be a map" -}}
+{{- end -}}
+
+{{- if eq (len $errs) 0 -}}
+
+  {{- /* action: HTTPS only. Plain HTTP is accepted for a loopback host so a
+       form can be tried against a local server. Credentials in the URL would
+       be published in the page source. */ -}}
+  {{- $action := $raw.action | default "" -}}
+  {{- if or (ne (printf "%T" $action) "string") (eq $action "") -}}
+    {{- $errs = $errs | append "`action` is required and must be a URL string" -}}
+  {{- else -}}
+    {{- $parsed := try (urls.Parse $action) -}}
+    {{- if $parsed.Err -}}
+      {{- $errs = $errs | append (printf "`action` %q is not a valid URL" $action) -}}
+    {{- else -}}
+      {{- $u := $parsed.Value -}}
+      {{- if not $u.Host -}}
+        {{- $errs = $errs | append (printf "`action` %q must be an absolute URL with a host" $action) -}}
+      {{- else if $u.User -}}
+        {{- $errs = $errs | append "`action` must not contain credentials; they would be published in the page source" -}}
+      {{- else if and (ne $u.Scheme "https") (not (and (eq $u.Scheme "http") (in (slice "localhost" "127.0.0.1" "::1") $u.Hostname))) -}}
+        {{- $errs = $errs | append (printf "`action` %q must use https:// (http:// is accepted only for localhost)" $action) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- /* The honeypot is a decoy field bots fill in; its name is configurable
+       because a site may genuinely want a field called "website". */ -}}
+  {{- $honeypot = printf "%v" ($raw.honeypot | default "hp_website") -}}
+  {{- if not (findRE `^[A-Za-z][A-Za-z0-9_-]*$` $honeypot) -}}
+    {{- $errs = $errs | append (printf "`honeypot` %q must be letters, digits, `-` or `_`, starting with a letter" $honeypot) -}}
+  {{- else -}}
+    {{- $reserved = $reserved | append (lower $honeypot) -}}
+  {{- end -}}
+
+  {{- if and (isset $raw "mode") (not (in (slice "cors" "no-cors") $raw.mode)) -}}
+    {{- $errs = $errs | append (printf "`mode` must be \"cors\" or \"no-cors\", got %v" $raw.mode) -}}
+  {{- end -}}
+  {{- range slice "class" "submit_icon" -}}
+    {{- if and (isset $raw .) (not (findRE `^[A-Za-z0-9 _-]+$` (printf "%v" (index $raw .)))) -}}
+      {{- $errs = $errs | append (printf "`%s` %q must be CSS class names" . (index $raw .)) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if and (isset $raw "layout") (not (in (slice "stacked" "inline") $raw.layout)) -}}
+    {{- $errs = $errs | append (printf "`layout` must be \"stacked\" or \"inline\", got %v" $raw.layout) -}}
+  {{- end -}}
+
+  {{- $fields := $raw.fields -}}
+  {{- if not (and (reflect.IsSlice $fields) (gt (len $fields) 0)) -}}
+    {{- $errs = $errs | append "`fields` is required and must be a non-empty list" -}}
+  {{- else -}}
+    {{- $seen := slice -}}
+    {{- range $i, $f := $fields -}}
+      {{- $at := printf "fields[%d]" $i -}}
+      {{- if not (reflect.IsMap $f) -}}
+        {{- $errs = $errs | append (printf "%s must be a map" $at) -}}
+      {{- else -}}
+        {{- $name := printf "%v" ($f.name | default "") -}}
+        {{- $type := printf "%v" ($f.type | default "text") -}}
+        {{- if not (findRE `^[A-Za-z][A-Za-z0-9_-]*$` $name) -}}
+          {{- $errs = $errs | append (printf "%s: `name` %q must be letters, digits, `-` or `_`, starting with a letter" $at $name) -}}
+        {{- else if in $reserved (lower $name) -}}
+          {{- $errs = $errs | append (printf "%s: `name` %q is reserved (reserved: %s)" $at $name (delimit $reserved ", ")) -}}
+        {{- else if in $seen (lower $name) -}}
+          {{- $errs = $errs | append (printf "%s: `name` %q is used twice" $at $name) -}}
+        {{- else -}}
+          {{- $seen = $seen | append (lower $name) -}}
+        {{- end -}}
+        {{- if not (in $types $type) -}}
+          {{- $errs = $errs | append (printf "%s (%s): `type` %q is not one of %s" $at $name $type (delimit $types ", ")) -}}
+        {{- end -}}
+        {{- /* An unlabeled control is unusable with a screen reader. */ -}}
+        {{- if and (ne $type "hidden") (not $f.label) -}}
+          {{- $errs = $errs | append (printf "%s (%s): `label` is required (use `label_hidden: true` to hide it visually)" $at $name) -}}
+        {{- end -}}
+        {{- if and (in (slice "select" "radio") $type) (not (and (reflect.IsSlice $f.options) (gt (len $f.options) 0))) -}}
+          {{- $errs = $errs | append (printf "%s (%s): a `%s` field needs a non-empty `options` list" $at $name $type) -}}
+        {{- end -}}
+        {{- if and (reflect.IsSlice $f.options) (not (in (slice "select" "radio" "checkbox") $type)) -}}
+          {{- $errs = $errs | append (printf "%s (%s): `options` is not valid for type %q" $at $name $type) -}}
+        {{- end -}}
+        {{- range $f.options -}}
+          {{- if and (reflect.IsMap .) (not (isset . "value")) -}}
+            {{- $errs = $errs | append (printf "%s (%s): every option given as a map needs a `value`" $at $name) -}}
+          {{- end -}}
+        {{- end -}}
+        {{- if and (eq $type "checkbox") (reflect.IsSlice $f.options) $f.required -}}
+          {{- warnf "form %q: `required` has no effect on a checkbox group (%s); HTML cannot require one of several checkboxes" $key $name -}}
+        {{- end -}}
+        {{- if and (eq $type "hidden") (not (isset $f "value")) -}}
+          {{- $errs = $errs | append (printf "%s (%s): a `hidden` field needs a `value`" $at $name) -}}
+        {{- end -}}
+        {{- range slice "required" "label_hidden" -}}
+          {{- if and (isset $f .) (ne (printf "%T" (index $f .)) "bool") -}}
+            {{- $errs = $errs | append (printf "%s (%s): `%s` must be true or false, got %T %v" $at $name . (index $f .) (index $f .)) -}}
+          {{- end -}}
+        {{- end -}}
+        {{- with $f.class -}}
+          {{- if not (findRE `^[A-Za-z0-9 _-]+$` (printf "%v" .)) -}}
+            {{- $errs = $errs | append (printf "%s (%s): `class` %q must be CSS class names" $at $name .) -}}
+          {{- end -}}
+        {{- end -}}
+        {{- with $f.icon -}}
+          {{- if not (findRE `^[A-Za-z][A-Za-z0-9 _-]*$` (printf "%v" .)) -}}
+            {{- $errs = $errs | append (printf "%s (%s): `icon` %q must be CSS class names such as \"bi-envelope\"" $at $name .) -}}
+          {{- end -}}
+        {{- end -}}
+        {{- with $f.link -}}
+          {{- if not (and (reflect.IsMap .) .text .url) -}}
+            {{- $errs = $errs | append (printf "%s (%s): `link` needs `text` and `url`" $at $name) -}}
+          {{- else -}}
+            {{- /* `url` may be one string or a map of language codes. */ -}}
+            {{- $urls := slice .url -}}
+            {{- if reflect.IsMap .url -}}{{- $urls = slice -}}{{- range $_, $u := .url -}}{{- $urls = $urls | append $u -}}{{- end -}}{{- end -}}
+            {{- range $urls -}}
+              {{- if not (findRE `^(https?://|/($|[^/])|#)` (printf "%v" .)) -}}
+                {{- $errs = $errs | append (printf "%s (%s): `link.url` %q must start with https://, http://, a single /, or #" $at $name .) -}}
+              {{- end -}}
+            {{- end -}}
+          {{- end -}}
+        {{- end -}}
+        {{- with $f.width -}}
+          {{- if not (in (seq 12) (int .)) -}}
+            {{- $errs = $errs | append (printf "%s (%s): `width` must be a number from 1 to 12" $at $name) -}}
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- range $errs -}}
+  {{- errorf "form %q: %s" $key . -}}
+{{- end -}}
+
+{{- return (dict "ok" (eq (len $errs) 0) "form" $raw "honeypot" $honeypot) -}}

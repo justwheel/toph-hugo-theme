@@ -1,0 +1,2 @@
+{{- /* A feed reader cannot submit a form, so point back to the page instead. */ -}}
+<p><a href="{{ .Page.Permalink }}">{{ i18n "forms.in_feed" }}</a></p>

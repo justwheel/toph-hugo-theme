@@ -1,0 +1,105 @@
+{{- /*
+  form/field.html — render one field of a form.
+
+  Argument: dict
+    "key"    the form key, e.g. "newsletter"
+    "form"   the form's map from data/forms.yaml
+    "field"  this field's map
+    "uid"    the instance prefix that keeps element ids unique on the page
+    "inline" true when the form uses `layout: inline`
+
+  A site replaces the markup of a single field by creating
+  `layouts/partials/forms/<form key>/<field name>.html`. That partial gets the
+  same dict, plus "id" (the id its control must carry) and "describedby" (the
+  id of the help text, or ""). The default markup below is the reference.
+*/ -}}
+{{- $key := .key -}}
+{{- $f := .field -}}
+{{- $name := printf "%v" $f.name -}}
+{{- $type := printf "%v" ($f.type | default "text") -}}
+{{- $id := printf "%s-%s" .uid $name -}}
+{{- $help := partial "form/text.html" $f.help -}}
+{{- $describedby := cond (ne $help "") (printf "%s-help" $id) "" -}}
+
+{{- if eq $type "hidden" -}}
+  <input type="hidden" name="{{ $name }}" value="{{ $f.value }}">
+{{- else if templates.Exists (printf "_partials/forms/%s/%s.html" $key $name) -}}
+  {{- partial (printf "forms/%s/%s.html" $key $name) (merge . (dict "id" $id "describedby" $describedby)) -}}
+{{- else -}}
+  {{- $label := partial "form/text.html" $f.label -}}
+  {{- $placeholder := partial "form/text.html" $f.placeholder -}}
+  {{- $req := eq $f.required true -}}
+  {{- $icon := printf "%v" ($f.icon | default "") -}}
+  {{- $auto := $f.autocomplete -}}
+  {{- if not $auto -}}{{- $auto = index (dict "email" "email" "tel" "tel" "url" "url") $type -}}{{- end -}}
+  {{- /* Columns apply from the md breakpoint up; on a phone every field is full width. */ -}}
+  {{- $col := "col-12" -}}
+  {{- if $f.width -}}{{- $col = printf "col-12 col-md-%d" (int $f.width) -}}
+  {{- else if .inline -}}{{- $col = "col-12 col-md" -}}{{- end -}}
+
+  <div class="{{ $col }} toph-form__field toph-form__field--{{ $type }}{{ with $f.class }} {{ . }}{{ end }}">
+  {{- if eq $type "checkbox" -}}
+    {{- if $f.options -}}
+      {{- /* Checkbox group: one submitted value per ticked box, same name. */ -}}
+      <fieldset{{ with $describedby }} aria-describedby="{{ . }}"{{ end }}>
+        <legend class="form-label{{ if $f.label_hidden }} visually-hidden{{ end }}">{{ $label }}</legend>
+        {{- range $i, $o := $f.options -}}
+          {{- $opt := partial "form/option.html" $o -}}
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="{{ $id }}-{{ $i }}" name="{{ $name }}" value="{{ $opt.value }}">
+            <label class="form-check-label" for="{{ $id }}-{{ $i }}">{{ $opt.label }}</label>
+          </div>
+        {{- end -}}
+      </fieldset>
+    {{- else -}}
+      <div class="form-check">
+        <input class="form-check-input" type="checkbox" id="{{ $id }}" name="{{ $name }}" value="{{ $f.value | default "yes" }}"
+          {{- if $req }} required{{ end }}{{ if $f.checked }} checked{{ end }}{{ with $describedby }} aria-describedby="{{ . }}"{{ end }}>
+        <label class="form-check-label" for="{{ $id }}">{{ $label }}{{ partial "form/label-extras.html" $req }}
+          {{- with $f.link }} <a href="{{ with partial "form/text.html" .url }}{{ if strings.HasPrefix . "/" }}{{ relURL (strings.TrimPrefix "/" .) }}{{ else }}{{ . }}{{ end }}{{ end }}" target="_blank" rel="noopener noreferrer">{{ partial "form/text.html" .text }}<span class="visually-hidden"> ({{ i18n "forms.new_tab" }})</span></a>{{ end }}</label>
+      </div>
+    {{- end -}}
+
+  {{- else if eq $type "radio" -}}
+    <fieldset{{ with $describedby }} aria-describedby="{{ . }}"{{ end }}>
+      <legend class="form-label{{ if $f.label_hidden }} visually-hidden{{ end }}">{{ $label }}{{ partial "form/label-extras.html" $req }}</legend>
+      {{- range $i, $o := $f.options -}}
+        {{- $opt := partial "form/option.html" $o -}}
+        <div class="form-check">
+          <input class="form-check-input" type="radio" id="{{ $id }}-{{ $i }}" name="{{ $name }}" value="{{ $opt.value }}"
+            {{- if and $req (eq $i 0) }} required{{ end }}{{ if eq (printf "%v" $f.value) $opt.value }} checked{{ end }}>
+          <label class="form-check-label" for="{{ $id }}-{{ $i }}">{{ $opt.label }}</label>
+        </div>
+      {{- end -}}
+    </fieldset>
+
+  {{- else -}}
+    <label class="form-label{{ if $f.label_hidden }} visually-hidden{{ end }}" for="{{ $id }}">{{ $label }}{{ partial "form/label-extras.html" $req }}</label>
+    {{- with $icon }}<div class="input-group"><span class="input-group-text" aria-hidden="true"><i class="{{ if not (strings.Contains . " ") }}bi {{ end }}{{ . }}"></i></span>{{ end }}
+    {{- if eq $type "textarea" -}}
+      <textarea class="form-control" id="{{ $id }}" name="{{ $name }}" rows="{{ $f.rows | default 4 }}"
+        {{- with $placeholder }} placeholder="{{ . }}"{{ end }}{{ with $f.maxlength }} maxlength="{{ . }}"{{ end }}{{ with $f.minlength }} minlength="{{ . }}"{{ end }}
+        {{- with $auto }} autocomplete="{{ . }}"{{ end }}{{ if $req }} required{{ end }}{{ with $describedby }} aria-describedby="{{ . }}"{{ end }}>{{ $f.value }}</textarea>
+    {{- else if eq $type "select" -}}
+      <select class="form-select" id="{{ $id }}" name="{{ $name }}"
+        {{- with $auto }} autocomplete="{{ . }}"{{ end }}{{ if $req }} required{{ end }}{{ with $describedby }} aria-describedby="{{ . }}"{{ end }}>
+        {{- /* The empty first option is what makes `required` meaningful. */ -}}
+        <option value=""{{ if not $f.value }} selected{{ end }}{{ if $req }} disabled{{ end }}>{{ $placeholder | default (i18n "forms.choose") }}</option>
+        {{- range $f.options -}}
+          {{- $opt := partial "form/option.html" . -}}
+          <option value="{{ $opt.value }}"{{ if eq (printf "%v" $f.value) $opt.value }} selected{{ end }}>{{ $opt.label }}</option>
+        {{- end -}}
+      </select>
+    {{- else -}}
+      <input class="form-control" type="{{ $type }}" id="{{ $id }}" name="{{ $name }}"
+        {{- with $f.value }} value="{{ . }}"{{ end }}{{ with $placeholder }} placeholder="{{ . }}"{{ end }}
+        {{- with $f.maxlength }} maxlength="{{ . }}"{{ end }}{{ with $f.minlength }} minlength="{{ . }}"{{ end }}
+        {{- with $f.pattern }} pattern="{{ . }}"{{ end }}{{ with $f.min }} min="{{ . }}"{{ end }}{{ with $f.max }} max="{{ . }}"{{ end }}{{ with $f.step }} step="{{ . }}"{{ end }}
+        {{- with $auto }} autocomplete="{{ . }}"{{ end }}{{ if $req }} required{{ end }}{{ with $describedby }} aria-describedby="{{ . }}"{{ end }}>
+    {{- end -}}
+    {{- if $icon }}</div>{{ end -}}
+  {{- end -}}
+
+  {{- with $help }}<div class="form-text" id="{{ $describedby }}">{{ . }}</div>{{ end -}}
+  </div>
+{{- end -}}

@@ -7,6 +7,18 @@
 - footer:
     find_this_site: código fuente
 
+- forms:
+    choose: "Elige…"
+    error: "Algo salió mal y es posible que no recibiéramos tu envío. Inténtalo de nuevo."
+    in_feed: "Abre esta página en el sitio web para usar el formulario."
+    leave_empty: "Deja este campo vacío"
+    new_tab: "se abre en una pestaña nueva"
+    noscript: "JavaScript está desactivado, así que al enviar saldrás de esta página y verás la respuesta del servidor."
+    required: "obligatorio"
+    sending: "Enviando…"
+    submit: "Enviar"
+    success: "Gracias. Hemos recibido tu envío."
+
 - hero:
     about: Acerca de
     photo: Foto de

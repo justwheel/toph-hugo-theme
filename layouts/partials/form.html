@@ -1,0 +1,76 @@
+{{- /*
+  form.html — render a form defined in data/forms.yaml.
+
+  Argument: dict
+    "name"     (required) key of the form in data/forms.yaml
+    "page"     (required) the page the form is placed on; `.Page` in a shortcode
+    "ordinal"  (optional) the form's position on the page, used only to keep
+               element ids unique when the same page holds several forms
+
+  Authors place a form with the `form` shortcode. A layout can call this
+  partial directly:  {{ partial "form.html" (dict "name" "newsletter" "page" .) }}
+
+  The form is a real <form method="post">, so it works without JavaScript.
+  assets/js/form.js upgrades it to an in-page submission. See README.md,
+  "Forms", for the data schema and for every customization point.
+*/ -}}
+{{- $key := .name -}}
+{{- $page := .page -}}
+{{- $cfg := partialCached "form/config.html" $key $key -}}
+{{- if $cfg.ok -}}
+  {{- $form := $cfg.form -}}
+  {{- /* A hash of where the form sits keeps ids unique and identical across builds. */ -}}
+  {{- $uid := printf "toph-form-%s-%s" $key (substr (md5 (printf "%s#%v" $page.Path (.ordinal | default 0))) 0 6) -}}
+  {{- $inline := eq $form.layout "inline" -}}
+  {{- $title := partial "form/text.html" $form.title -}}
+  {{- $description := partial "form/text.html" $form.description -}}
+  {{- $submit := partial "form/text.html" $form.submit | default (i18n "forms.submit") -}}
+  {{- $note := partial "form/text.html" $form.note -}}
+  {{- $success := partial "form/text.html" $form.success | default (i18n "forms.success") -}}
+  {{- $error := partial "form/text.html" $form.error | default (i18n "forms.error") -}}
+  {{- $mode := $form.mode | default "cors" -}}
+
+  {{- $js := resources.Get "js/form.js" | minify | fingerprint -}}
+
+<section class="toph-form{{ if $inline }} toph-form--inline{{ end }}{{ with $form.class }} {{ . }}{{ end }}" data-form="{{ $key }}"
+  {{- if $title }} aria-labelledby="{{ $uid }}-title"{{ else }} aria-label="{{ $submit }}"{{ end }}>
+  {{- with $title }}<p class="toph-form__title" id="{{ $uid }}-title">{{ . }}</p>{{ end }}
+  {{- with $description }}<p class="toph-form__description">{{ . }}</p>{{ end }}
+  <form id="{{ $uid }}" method="post" action="{{ $form.action }}" accept-charset="utf-8"
+    data-toph-form data-mode="{{ $mode }}" data-sending="{{ i18n "forms.sending" }}" data-success="{{ $success }}" data-error="{{ $error }}">
+    <div class="row g-3{{ if $inline }} align-items-end{{ end }}">
+      {{- range $form.fields -}}
+        {{- partial "form/field.html" (dict "key" $key "form" $form "field" . "uid" $uid "inline" $inline) -}}
+      {{- end -}}
+      <div class="{{ if $inline }}col-12 col-md-auto{{ else }}col-12{{ end }}">
+        <button type="submit" class="btn toph-form__submit">
+          {{- with $form.submit_icon }}<i class="{{ if not (strings.Contains . " ") }}bi {{ end }}{{ . }}" aria-hidden="true"></i> {{ end -}}
+          {{ $submit }}
+        </button>
+      </div>
+    </div>
+
+    {{- /* What the server needs to route, de-duplicate and judge a submission.
+         `form` is the data/forms.yaml key, so no separate "list" field is
+         needed. `elapsed_ms` stays empty without JavaScript. */}}
+    <input type="hidden" name="form" value="{{ $key }}">
+    <input type="hidden" name="page" value="{{ $page.Permalink }}">
+    <input type="hidden" name="lang" value="{{ site.Language.Lang }}">
+    <input type="hidden" name="elapsed_ms" value="">
+
+    {{- /* Honeypot. Hidden from sight with Bootstrap's `visually-hidden` (not a
+         negative offset, which creates a horizontal scrollbar in RTL) and from
+         assistive technology with aria-hidden. A person never fills it. */}}
+    <div class="visually-hidden" aria-hidden="true">
+      <label>{{ i18n "forms.leave_empty" }} <input type="text" name="{{ $cfg.honeypot }}" value="" tabindex="-1" autocomplete="off"></label>
+    </div>
+
+    {{- with $note }}<p class="toph-form__note">{{ . }}</p>{{ end }}
+    <div class="toph-form__status" role="status" aria-live="polite" data-toph-status></div>
+    <noscript><p class="toph-form__noscript">{{ i18n "forms.noscript" }}</p></noscript>
+  </form>
+  {{- /* type="module" is deferred and runs once per URL, however many forms
+       (or embedded pages) emit this tag. */}}
+  <script type="module" src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}"></script>
+</section>
+{{- end -}}

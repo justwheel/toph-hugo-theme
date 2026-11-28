@@ -7,6 +7,18 @@
 - footer:
     find_this_site: source code
 
+- forms:
+    choose: "Choose…"
+    error: "Something went wrong, and your submission may not have been received. Please try again."
+    in_feed: "Open this page on the website to use the form."
+    leave_empty: "Leave this field empty"
+    new_tab: "opens in a new tab"
+    noscript: "JavaScript is off, so submitting will leave this page and show the server’s reply."
+    required: "required"
+    sending: "Sending…"
+    submit: "Submit"
+    success: "Thank you. Your submission was received."
+
 - hero:
     about: About
     photo: Picture of

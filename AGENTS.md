@@ -114,6 +114,7 @@ If an index page lacks a layout declaration, Hugo silently falls back to `_defau
 | `recent-posts.html` | Homepage: 1 featured + 4 secondary cards with stretched links |
 | `render-page-content.html` | Renders page content and post-processes AsciiDoc heading anchors and subpath-relative links |
 | `resolve-image-path.html` | Shared image path resolution: handles remote URLs (https://), protocol-relative (//), absolute (/path), and relative (filename) paths |
+| `form.html`, `form/*.html` | Opt-in forms rendered from `data/forms.yaml`; see "Forms" |
 | `llms/*.html` | Opt-in `/llms.txt` and native source publishing; inert without `data/llms.yaml` (see "Machine-readable index and source files") |
 | `projects.html` | Project profiles with icons; receives filtered collection from caller |
 | `projects-carousel.html` | Image carousel above projects; receives filtered collection from caller |
@@ -416,6 +417,33 @@ Each of these cost a debugging round; none is obvious from the documentation.
 - **`truncate` escapes its input as HTML**, and `plainify` does not decode entities — hence the `plainify` then `htmlUnescape` order in `llms/text.html`.
 - **`errorf` logs and fails the build but does not stop template execution**, so a guard that emits an error must also avoid running the code that depends on the missing value. Go template variables are block-scoped, so a value assigned inside `if` is not visible after `end`.
 
+
+## Forms
+
+`layouts/partials/form.html`, `form/*.html`, `layouts/shortcodes/form.html` and `assets/js/form.js` render forms defined in a site's `data/forms.yaml`.
+The user-facing documentation is in `README.md` under "Forms"; this section records what a template author must not break.
+
+- **Opt-in is a hard requirement.** Toph ships no `data/forms.yaml`, and `.github/scripts/forms_fixture.sh` fails if one appears at the theme root.
+  A site with no data file and no shortcode builds clean and emits nothing.
+  A shortcode that names a missing form fails the build: a visitor-facing page must not silently lose its form.
+- **Validation lives in `form/config.html` and fails closed.** A form that fails validation is never rendered.
+  `action` must be HTTPS (plain HTTP only for loopback), have a host, and carry no credentials.
+  Anything interpolated into an attribute that Hugo cannot escape for the context (`class`, `icon`, `link.url`) is validated against a strict pattern there.
+  Do not relax these to make an example work.
+- **Never add `safeHTML`, `safeJS` or `safeURL` to this feature.** Authored text is untrusted and is escaped by Hugo; the fixture checks that hostile text stays escaped.
+- **Return a map from a partial, never branch with `cond` on a map-or-string.** `cond` evaluates both arms, so `.value` on a string errors.
+  `form/option.html` normalizes options for that reason.
+- **Per-language text goes through `form/text.html`.** `form/config.html` is `partialCached` per key and must not read `site.Language`.
+- **The body stays `application/x-www-form-urlencoded`.** Switching to JSON would add a CORS preflight, which many simple endpoints (serverless scripts, hosted form backends) cannot answer.
+- **No-JavaScript parity.** The form must keep working as a plain `<form method="post">`; `form.js` only upgrades it.
+  `elapsed_ms` is empty without JavaScript, so a server must treat it as advisory.
+- **AsciiDoc parity is verified, not assumed.** The shortcode emits a block element, so it must sit on its own line; the fixture builds `forms-asciidoc.en.adoc`.
+  The `form.rss.xml` shortcode variant keeps a form out of feeds.
+- **Colors.** Feedback colors are `form.light`/`form.dark` in `data/style.yaml` and are remapped to paper in `_print.css`.
+  The submit button reuses `--primary`/`--secondary` like the badges, which is a brand pairing a site must keep legible.
+- **Hugo facts this cost.** `templates.Exists` takes the `_partials/` path (`_partials/forms/a/b.html`), not `partials/`.
+  `try` on `urls.Parse` keeps a malformed `action` from aborting the report of every other error.
+  A `type="module"` script is deferred and fetched once per URL, so emitting its tag per form is correct and needs no `Page.Store` flag.
 
 ## Hugo template conventions
 
