@@ -1,0 +1,91 @@
+# Forms. Each top-level key defines one form that authors place with
+#
+#     {{< form name="newsletter" >}}
+#
+# Toph ships no data file at the theme root, so a site has no forms until it
+# adds a file like this one. Nothing is rendered unless a page asks for a form.
+#
+# The `action` URLs below use the reserved `.invalid` top-level domain: they
+# can never resolve, so this demo site cannot send anyone's data anywhere.
+# Replace them with your own endpoint. Toph does not care what that is (a
+# serverless function, a hosted form backend, your own server); it POSTs the
+# fields and lets the server decide what to do.
+#
+# Every submission also carries `form` (this key, to route on), `page`,
+# `lang`, and the honeypot `hp_website` (a person never fills it in; reject
+# a non-empty value on the server). `required` and the field types below are
+# conveniences, not security; validate on the server.
+#
+# The full schema for forms and fields is documented in README.md, "Forms".
+
+newsletter:
+  action: https://forms.example.invalid/newsletter
+  layout: inline
+  title:
+    en: Get new posts by email
+    es: Recibe las nuevas entradas por correo
+    ar: احصل على المقالات الجديدة عبر البريد
+    hi: नई पोस्ट ईमेल पर पाएँ
+  description:
+    en: One message when something new is published. Nothing else.
+    es: Un mensaje cuando se publica algo nuevo. Nada más.
+    ar: رسالة واحدة عند نشر شيء جديد. لا شيء غير ذلك.
+    hi: कुछ नया प्रकाशित होने पर एक संदेश। इसके अलावा कुछ नहीं।
+  submit:
+    en: Subscribe
+    es: Suscribirme
+    ar: اشترك
+    hi: सदस्यता लें
+  fields:
+    - name: email
+      type: email
+      required: true
+      label: { en: Email address, es: Correo electrónico, ar: البريد الإلكتروني, hi: ईमेल पता }
+      placeholder: you@example.com
+
+contact:
+  action: https://forms.example.invalid/contact
+  title:
+    en: Get in touch
+    es: Ponte en contacto
+    ar: تواصل معنا
+    hi: संपर्क करें
+  note:
+    en: We only use your details to reply to you.
+    es: Solo usamos tus datos para responderte.
+    ar: نستخدم بياناتك فقط للرد عليك.
+    hi: हम आपके विवरण का उपयोग केवल आपको उत्तर देने के लिए करते हैं।
+  fields:
+    - name: name
+      required: true
+      width: 6
+      autocomplete: name
+      label: { en: Name, es: Nombre, ar: الاسم, hi: नाम }
+    - name: email
+      type: email
+      required: true
+      width: 6
+      label: { en: Email address, es: Correo electrónico, ar: البريد الإلكتروني, hi: ईमेल पता }
+    - name: topic
+      type: select
+      label: { en: Topic, es: Tema, ar: الموضوع, hi: विषय }
+      options:
+        - value: question
+          label: { en: A question, es: Una pregunta, ar: سؤال, hi: एक प्रश्न }
+        - value: correction
+          label: { en: A correction, es: Una corrección, ar: تصحيح, hi: एक सुधार }
+        - value: other
+          label: { en: Something else, es: Otra cosa, ar: شيء آخر, hi: कुछ और }
+    - name: message
+      type: textarea
+      required: true
+      rows: 5
+      maxlength: 2000
+      label: { en: Message, es: Mensaje, ar: الرسالة, hi: संदेश }
+    - name: consent
+      type: checkbox
+      required: true
+      label: { en: I agree to be contacted about this message., es: Acepto que se me contacte sobre este mensaje., ar: أوافق على التواصل معي بخصوص هذه الرسالة., hi: मैं इस संदेश के बारे में संपर्क किए जाने से सहमत हूँ। }
+      link:
+        text: { en: Privacy, es: Privacidad, ar: الخصوصية, hi: गोपनीयता }
+        url: https://forms.example.invalid/privacy

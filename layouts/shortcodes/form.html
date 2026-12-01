@@ -1,0 +1,14 @@
+{{- /*
+  form — place a form defined in data/forms.yaml.
+
+      {{< form name="newsletter" >}}
+      {{< form newsletter >}}
+
+  Put the shortcode on its own line so the form is not wrapped in a paragraph.
+*/ -}}
+{{- $name := .Get "name" | default (.Get 0) -}}
+{{- if not $name -}}
+  {{- errorf "form shortcode in %s needs a form name: {{< form name=\"newsletter\" >}}" .Page.Path -}}
+{{- else -}}
+  {{- partial "form.html" (dict "name" $name "page" .Page "ordinal" .Ordinal) -}}
+{{- end -}}

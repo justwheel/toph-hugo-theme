@@ -7,6 +7,14 @@
 - footer:
     find_this_site: الكود المصدري
 
+- forms:
+    choose: "اختر…"
+    in_feed: "افتح هذه الصفحة على الموقع لاستخدام النموذج."
+    leave_empty: "اترك هذا الحقل فارغًا"
+    new_tab: "يفتح في علامة تبويب جديدة"
+    required: "مطلوب"
+    submit: "إرسال"
+
 - hero:
     about: حول
     photo: صورة
