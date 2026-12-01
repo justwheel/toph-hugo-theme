@@ -336,7 +336,7 @@ The `id` parameter must match a content page's `tweet_id` front matter. If no ma
 
 ### i18n
 
-Translation files in `i18n/`: `en.yaml`, `es.yaml`, `ar.yaml`, `hi.yaml`. All four are enabled in the example site config with explicit weights (`en: 1`, `ar: 2`, `hi: 3`, `es: 4`), so every language is exercised by a CI build. Namespaces: `404_page`, `footer`, `hero`, `hire_me`, `index`, `misc`, `nav`, `recent_posts`, `tweet_archive`, sorted alphabetically within each file. Coverage is **not** uniform: `ar.yaml` and `hi.yaml` carry seven namespaces, omitting `hire_me` and `index`, so `partials/for-hire.html` falls back to English on those two languages. The `index` namespace is referenced by no layout at all and is a cleanup candidate in either direction — finish it or drop it.
+Translation files in `i18n/`: `en.yaml`, `es.yaml`, `ar.yaml`, `hi.yaml`. All four are enabled in the example site config with explicit weights (`en: 1`, `ar: 2`, `hi: 3`, `es: 4`), so every language is exercised by a CI build. Namespaces: `404_page`, `footer`, `hero`, `hire_me`, `index`, `misc`, `nav`, `recent_posts`, `tweet_archive`, sorted alphabetically within each file. Coverage is **not** uniform: `ar.yaml` and `hi.yaml` carry seven namespaces, omitting `hire_me` and `index`, so `partials/for-hire.html` falls back to English on those two languages. The `index` namespace is referenced by no layout at all and is a cleanup candidate in either direction — finish it or drop it. Both gaps break the four-language rule in "Reviewing contributions": add `hire_me` to `ar.yaml` and `hi.yaml`, and either finish or remove `index`.
 
 ### Archetypes
 
@@ -583,7 +583,7 @@ The example site config (`exampleSite/config.yaml`) must only contain demonstrat
 Hugo auto-escapes template output by default. Preserve this behavior:
 - **Never use `safeHTML`, `safeJS`, or `safeURL`** unless the input is fully controlled by the theme (not user content). Each use is a potential XSS vector — justify it in a code comment if unavoidable.
 - Treat all `.Params` values, `.Content`, and front matter fields as untrusted input. Hugo's auto-escaping handles this correctly as long as `safe*` functions are not applied.
-- Validate that `href` and `src` attributes built from config or params cannot inject `javascript:` URIs.
+- Hugo's html/template already neutralizes unsafe values in context: quotes inside attribute values are escaped, and a URL attribute (`href`, `src`, `action`) whose scheme is not `http`, `https`, or `mailto` is replaced with `#ZgotmplZ`. Do not duplicate this with regex validation; validate only values passed through a `safe*` function.
 
 ### External resources
 
@@ -618,10 +618,16 @@ When loading anything from a CDN:
 When evaluating any change for security:
 1. **Identify trust boundaries** — what data comes from site config (theme operator), front matter (content author), or rendered Markdown/AsciiDoc (content author)? Each may have different trust levels in a multi-author setup.
 2. **Assume public exposure** — this is an open-source theme deployed to public sites. Anything in the repo, the built output, or the HTML source is visible to everyone.
-3. **Minimize attack surface** — avoid adding JavaScript unless strictly necessary. Prefer vendored or build-time-localized assets over CDN ones: both shrink the number of third parties that can change what a visitor executes.
+3. **Minimize attack surface** — avoid adding JavaScript unless strictly necessary. Prefer vendored or build-time-localized assets over CDN ones: both shrink the number of third parties that can change what a visitor executes. First-party JavaScript is limited to inline `<script>` blocks in templates (`head.html`, `nav.html`, both `terms.html` layouts, `tweets/single.html`, and the `tweet-archive` shortcode). There is no `assets/js/` folder, so adding a separate script file introduces a new build pattern and needs a justification.
 4. **Check `.gitignore` coverage** — if a new feature introduces files that could contain secrets (environment configs, local overrides), ensure the relevant patterns are in `.gitignore` before any code is written.
 5. **Review Hugo function usage** — `safeHTML`, `safeJS`, `safeURL`, `safeCSS`, and `htmlUnescape` all bypass Hugo's built-in escaping. Grep for these before any release or merge to `main`.
 
+## Reviewing contributions
+
+- **Lean, readable code comes first.** Judge a contribution first on whether it is as small as its purpose allows, then on readability and logical organization. Before ranking scope findings, ask the maintainer what the contribution is for: he often has unwritten context about contributions he encouraged.
+- **Rank every finding** as High (scope, structure, or correctness; resolve before merge), Medium (duplication or test weight), or Low (polish).
+- **New content ships in all four languages.** Example-site content and i18n keys go into `en`, `es`, `ar`, and `hi` together. Machine translation is acceptable if it is flagged for review by a native speaker.
+- **To read a PR locally**, run `git fetch origin pull/<n>/head:pr-<n>` from the theme checkout, and delete the branch when done.
 
 ## GitHub API Access (CRITICAL)
 
@@ -636,6 +642,10 @@ Workflow:
 4. **The user runs the command.** Their execution is the consent
 
 Preferred: the user executes the call. This removes the judgment call about what counts as approval — nothing is published unless a human types the command, and the payload sent is exactly the one reviewed. Verify the HTTP method before presenting it; a wrong verb returns a confusing 404 (updating a review body is `PUT /repos/{owner}/{repo}/pulls/{pr}/reviews/{id}`, not `PATCH`). Executing the call yourself is a fallback for when the user asks for it, never the default.
+
+**Delegated: pull request reviews.** After the user approves the verbatim review (the summary and every inline comment), the agent may create, fill in, and submit the review itself. Nothing else is delegated in this repository. The jwheel.org site repository also delegates issue changes, which do not apply here.
+
+**Posting a review.** Inline comments attach only to lines inside the PR's diff, numbered by the new file on the `RIGHT` side. A note about an unchanged line goes in the review body. Before posting, print each anchored line from the PR head to confirm it is the line the comment discusses, and end each range on a non-blank line. Through the GitHub MCP: create a pending review pinned to the head commit, add each comment, then submit with the body and event. Confirm the result with `gh api repos/<owner>/<repo>/pulls/<n>/reviews` and `/comments`.
 
 Being asked to make a change is a task assignment, not approval of the change itself. "Edit the PR description" means draft the edit and show it — not apply it.
 
