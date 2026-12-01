@@ -16,16 +16,15 @@ description: "Define a form in a data file, place it with a shortcode, and let y
 Toph can render forms that submit to a URL you choose.
 A site has no forms until it adds `data/forms.yaml`, and a form appears only where an author places it.
 
-## A newsletter box
+== A newsletter box
 
 {{< form name="newsletter" >}}
 
-## A contact form
+== A contact form
 
 {{< form name="contact" >}}
 
-## How it works
+== How it works
 
 Each form is a plain HTML form, so it works without JavaScript.
-When JavaScript is available, the submission happens in the page and the result is announced to screen readers.
 Toph stores nothing: the server behind the URL decides what to do with the data.

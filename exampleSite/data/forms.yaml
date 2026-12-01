@@ -11,75 +11,12 @@
 # serverless function, a hosted form backend, your own server); it POSTs the
 # fields and lets the server decide what to do.
 #
-# Every submission also carries these fields, added by the theme:
+# Every submission also carries `form` (this key, to route on), `page`,
+# `lang`, and the honeypot `hp_website` (a person never fills it in; reject
+# a non-empty value on the server). `required` and the field types below are
+# conveniences, not security; validate on the server.
 #
-#   form        the key of the form, e.g. "newsletter". Route on this.
-#   page        the permalink of the page the form was on
-#   lang        the language of that page
-#   elapsed_ms  milliseconds between page load and submit (empty without
-#               JavaScript). Advisory only: a bot can omit or forge it.
-#   hp_website  the honeypot, rendered invisibly. A person never fills it in,
-#               so a non-empty value means a bot. Reject those on the server.
-#
-# Anything the browser can send, a script can send too. The checks above and
-# `required` below are conveniences, not security; validate on the server.
-#
-# ---------------------------------------------------------------------------
-# Form options
-#
-#   action       (required) https:// URL to POST to. http:// is accepted only
-#                for localhost. Credentials in the URL are rejected.
-#   fields       (required) list of fields, see below.
-#   title        Heading above the form.
-#   description  Paragraph under the heading.
-#   submit       Button text. Default: translated "Submit".
-#   submit_icon  Icon class for the button, e.g. "bi-envelope".
-#   note         Small print under the button, e.g. a privacy notice.
-#   success      Message shown after a successful submission.
-#   error        Message shown when the submission fails.
-#   layout       "stacked" (default) or "inline" (one row from the md
-#                breakpoint up; good for a one-field newsletter box).
-#   mode         "cors" (default) or "no-cors". See "Reading the response".
-#   class        Extra CSS classes for the form's wrapper.
-#   honeypot     Name of the decoy field. Default: hp_website.
-#
-# Text options (title, description, submit, note, success, error, and a
-# field's label, placeholder, help, option labels and link text) take either
-# a string or a map of language codes:
-#
-#     title: Stay in touch
-#     title: { en: Stay in touch, es: Mantente en contacto }
-#
-# A missing language falls back to the site's default language.
-#
-# Field options
-#
-#   name          (required) the submitted field name.
-#   type          text (default), email, tel, url, number, textarea, select,
-#                 radio, checkbox, hidden.
-#   label         (required, except for hidden) visible label.
-#   label_hidden  true hides the label visually; screen readers still hear it.
-#   required      true marks the field required.
-#   placeholder   Placeholder text (select: text of the empty first option).
-#   help          Hint shown under the field, linked for screen readers.
-#   value         Initial value; for a hidden field, the value sent.
-#   autocomplete  Defaults to email/tel/url for those types. Set it for
-#                 others, e.g. "name".
-#   icon          Icon class shown beside a text-like field, e.g. "bi-envelope".
-#   width         1-12. Column span from the md breakpoint up.
-#   class         Extra CSS classes for the field's wrapper.
-#   options       For select, radio, and checkbox groups: a list of strings,
-#                 or of maps with `value` and `label`.
-#   checked       For a single checkbox: start ticked.
-#   link          For a single checkbox: { text, url } appended to the label,
-#                 e.g. a privacy policy. url takes a language map too.
-#   rows          textarea height in rows. Default 4.
-#   minlength, maxlength, pattern, min, max, step   Passed to the control.
-#
-# To change the markup of one field, add a partial named
-# layouts/partials/forms/<form key>/<field name>.html to your site.
-# See README.md, "Forms".
-# ---------------------------------------------------------------------------
+# The full schema for forms and fields is documented in README.md, "Forms".
 
 newsletter:
   action: https://forms.example.invalid/newsletter
@@ -99,17 +36,10 @@ newsletter:
     es: Suscribirme
     ar: اشترك
     hi: सदस्यता लें
-  submit_icon: bi-envelope-paper
-  success:
-    en: Thank you. Check your inbox to confirm your subscription.
-    es: Gracias. Revisa tu bandeja de entrada para confirmar tu suscripción.
-    ar: شكرًا لك. تحقق من بريدك الوارد لتأكيد اشتراكك.
-    hi: धन्यवाद। अपनी सदस्यता की पुष्टि के लिए अपना इनबॉक्स देखें।
   fields:
     - name: email
       type: email
       required: true
-      icon: bi-envelope
       label: { en: Email address, es: Correo electrónico, ar: البريد الإلكتروني, hi: ईमेल पता }
       placeholder: you@example.com
 
@@ -125,13 +55,11 @@ contact:
     es: Solo usamos tus datos para responderte.
     ar: نستخدم بياناتك فقط للرد عليك.
     hi: हम आपके विवरण का उपयोग केवल आपको उत्तर देने के लिए करते हैं।
-  submit_icon: bi-send
   fields:
     - name: name
       required: true
       width: 6
       autocomplete: name
-      icon: bi-person
       label: { en: Name, es: Nombre, ar: الاسم, hi: नाम }
     - name: email
       type: email
@@ -154,16 +82,10 @@ contact:
       rows: 5
       maxlength: 2000
       label: { en: Message, es: Mensaje, ar: الرسالة, hi: संदेश }
-    - name: updates
-      type: checkbox
-      options:
-        - { value: blog, label: { en: New blog posts, es: Nuevas entradas del blog, ar: مقالات المدونة الجديدة, hi: नई ब्लॉग पोस्ट } }
-        - { value: newsletter, label: { en: The newsletter, es: El boletín, ar: النشرة الإخبارية, hi: न्यूज़लेटर } }
-      label: { en: Also keep me updated about, es: Mantenme al tanto de, ar: أبقِني على اطلاع على, hi: मुझे इनके बारे में भी बताएँ }
     - name: consent
       type: checkbox
       required: true
       label: { en: I agree to be contacted about this message., es: Acepto que se me contacte sobre este mensaje., ar: أوافق على التواصل معي بخصوص هذه الرسالة., hi: मैं इस संदेश के बारे में संपर्क किए जाने से सहमत हूँ। }
       link:
         text: { en: Privacy, es: Privacidad, ar: الخصوصية, hi: गोपनीयता }
-        url: /
+        url: https://forms.example.invalid/privacy

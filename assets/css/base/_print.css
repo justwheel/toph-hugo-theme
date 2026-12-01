@@ -86,11 +86,6 @@
     --bs-border-color: var(--print-border);
     --bs-code-color: var(--print-code);
 
-    /* Form feedback (the form itself is hidden below, but the tokens must
-     * still resolve to paper-safe values) */
-    --form-error: var(--print-ink);
-    --form-success: var(--print-ink);
-
     /* Shadows paint paper-colored so they disappear without invalidating the
      * `box-shadow` shorthand that consumes them. */
     --shadow-navbar: var(--print-paper);

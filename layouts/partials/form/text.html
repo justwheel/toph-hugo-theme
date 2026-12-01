@@ -7,9 +7,10 @@
       label: { en: Email, es: Correo electrónico }
 
   A map is resolved against the language of the page being rendered, then the
-  site's default content language, then the first key in sorted order, so a
-  form never renders blank because one translation is missing. Returns "" for
-  an absent value. Quote language codes that YAML reads as booleans ("no").
+  site's default content language. A map with neither renders empty: a
+  missing default-language translation is an authoring error, not something
+  to paper over by guessing at another language. Returns "" for an absent
+  value. Quote language codes that YAML reads as booleans ("no").
 */ -}}
 {{- $v := . -}}
 {{- $out := "" -}}
@@ -20,9 +21,6 @@
     {{- $out = index $v $lang -}}
   {{- else if and (isset $v $default) (index $v $default) -}}
     {{- $out = index $v $default -}}
-  {{- else -}}
-    {{- /* A map ranges in sorted key order, so this picks the first key. */ -}}
-    {{- range $k, $val := $v -}}{{- if not $out -}}{{- $out = $val -}}{{- end -}}{{- end -}}
   {{- end -}}
 {{- else if $v -}}
   {{- $out = $v -}}

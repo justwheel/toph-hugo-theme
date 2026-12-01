@@ -114,7 +114,7 @@ If an index page lacks a layout declaration, Hugo silently falls back to `_defau
 | `recent-posts.html` | Homepage: 1 featured + 4 secondary cards with stretched links |
 | `render-page-content.html` | Renders page content and post-processes AsciiDoc heading anchors and subpath-relative links |
 | `resolve-image-path.html` | Shared image path resolution: handles remote URLs (https://), protocol-relative (//), absolute (/path), and relative (filename) paths |
-| `form.html`, `form/*.html` | Opt-in forms rendered from `data/forms.yaml`; see "Forms" |
+| `form.html`, `form/*.html` | Opt-in forms rendered from `data/forms.yaml` as a plain, JS-free `<form>`; see "Forms" |
 | `llms/*.html` | Opt-in `/llms.txt` and native source publishing; inert without `data/llms.yaml` (see "Machine-readable index and source files") |
 | `projects.html` | Project profiles with icons; receives filtered collection from caller |
 | `projects-carousel.html` | Image carousel above projects; receives filtered collection from caller |
@@ -337,7 +337,7 @@ The `id` parameter must match a content page's `tweet_id` front matter. If no ma
 
 ### i18n
 
-Translation files in `i18n/`: `en.yaml`, `es.yaml`, `ar.yaml`, `hi.yaml`. All four are enabled in the example site config with explicit weights (`en: 1`, `ar: 2`, `hi: 3`, `es: 4`), so every language is exercised by a CI build. Namespaces: `404_page`, `footer`, `hero`, `hire_me`, `index`, `misc`, `nav`, `recent_posts`, `tweet_archive`, sorted alphabetically within each file. Coverage is **not** uniform: `ar.yaml` and `hi.yaml` carry seven namespaces, omitting `hire_me` and `index`, so `partials/for-hire.html` falls back to English on those two languages. The `index` namespace is referenced by no layout at all and is a cleanup candidate in either direction — finish it or drop it. Both gaps break the four-language rule in "Reviewing contributions": add `hire_me` to `ar.yaml` and `hi.yaml`, and either finish or remove `index`.
+Translation files in `i18n/`: `en.yaml`, `es.yaml`, `ar.yaml`, `hi.yaml`. All four are enabled in the example site config with explicit weights (`en: 1`, `ar: 2`, `hi: 3`, `es: 4`), so every language is exercised by a CI build. Namespaces: `404_page`, `footer`, `forms`, `hero`, `hire_me`, `index`, `misc`, `nav`, `recent_posts`, `tweet_archive`, sorted alphabetically within each file. Coverage is **not** uniform: `ar.yaml` and `hi.yaml` carry seven namespaces, omitting `hire_me` and `index`, so `partials/for-hire.html` falls back to English on those two languages. The `index` namespace is referenced by no layout at all and is a cleanup candidate in either direction — finish it or drop it. Both gaps break the four-language rule in "Reviewing contributions": add `hire_me` to `ar.yaml` and `hi.yaml`, and either finish or remove `index`.
 
 ### Archetypes
 
@@ -420,30 +420,28 @@ Each of these cost a debugging round; none is obvious from the documentation.
 
 ## Forms
 
-`layouts/partials/form.html`, `form/*.html`, `layouts/shortcodes/form.html` and `assets/js/form.js` render forms defined in a site's `data/forms.yaml`.
+`layouts/partials/form.html`, `form/*.html`, and `layouts/shortcodes/form.html` render forms defined in a site's `data/forms.yaml`.
 The user-facing documentation is in `README.md` under "Forms"; this section records what a template author must not break.
 
 - **Opt-in is a hard requirement.** Toph ships no `data/forms.yaml`, and `.github/scripts/forms_fixture.sh` fails if one appears at the theme root.
   A site with no data file and no shortcode builds clean and emits nothing.
   A shortcode that names a missing form fails the build: a visitor-facing page must not silently lose its form.
 - **Validation lives in `form/config.html` and fails closed.** A form that fails validation is never rendered.
-  `action` must be HTTPS (plain HTTP only for loopback), have a host, and carry no credentials.
-  Anything interpolated into an attribute that Hugo cannot escape for the context (`class`, `icon`, `link.url`) is validated against a strict pattern there.
-  Do not relax these to make an example work.
+  `action` must be HTTPS (plain HTTP only for loopback) and have a host.
+  Validation is deliberately narrow: it checks things Hugo's own contextual autoescaping does not, such as the form existing, the action's scheme and host, field names being unique and non-reserved, and a field's `type` being one of the ones this theme renders.
+  It does not re-validate `class`, `icon`-style, or link-target strings against a pattern — Go's `html/template` already rewrites a stray quote in an attribute to `&#34;` and an unrecognized URL scheme to `#ZgotmplZ`, so a second check there would be redundant, not safer.
+  Do not add validation back for the sake of "defense in depth" without first confirming Hugo's escaping genuinely misses the case.
 - **Never add `safeHTML`, `safeJS` or `safeURL` to this feature.** Authored text is untrusted and is escaped by Hugo; the fixture checks that hostile text stays escaped.
-- **Return a map from a partial, never branch with `cond` on a map-or-string.** `cond` evaluates both arms, so `.value` on a string errors.
-  `form/option.html` normalizes options for that reason.
 - **Per-language text goes through `form/text.html`.** `form/config.html` is `partialCached` per key and must not read `site.Language`.
 - **The body stays `application/x-www-form-urlencoded`.** Switching to JSON would add a CORS preflight, which many simple endpoints (serverless scripts, hosted form backends) cannot answer.
-- **No-JavaScript parity.** The form must keep working as a plain `<form method="post">`; `form.js` only upgrades it.
-  `elapsed_ms` is empty without JavaScript, so a server must treat it as advisory.
-- **AsciiDoc parity is verified, not assumed.** The shortcode emits a block element, so it must sit on its own line; the fixture builds `forms-asciidoc.en.adoc`.
+- **The form is a plain `<form method="post">` with no JavaScript.** Toph intentionally ships no form-submission script.
+  A fetch-based progressive enhancement layer was tried and removed: submitting in `no-cors` mode makes the response permanently opaque, so the page cannot tell a 200 from a 500 and would report success on a server error.
+  A plain POST navigates to whatever page the `action` URL returns, which is correct in every case instead of silently wrong in one.
+- **AsciiDoc parity is verified, not assumed.** The shortcode emits a block element, so it must sit on its own line; the fixture builds an AsciiDoc page using the shortcode.
   The `form.rss.xml` shortcode variant keeps a form out of feeds.
-- **Colors.** Feedback colors are `form.light`/`form.dark` in `data/style.yaml` and are remapped to paper in `_print.css`.
+- **Colors.** The required-field marker color is `form.light.error`/`form.dark.error` in `data/style.yaml`.
   The submit button reuses `--primary`/`--secondary` like the badges, which is a brand pairing a site must keep legible.
-- **Hugo facts this cost.** `templates.Exists` takes the `_partials/` path (`_partials/forms/a/b.html`), not `partials/`.
-  `try` on `urls.Parse` keeps a malformed `action` from aborting the report of every other error.
-  A `type="module"` script is deferred and fetched once per URL, so emitting its tag per form is correct and needs no `Page.Store` flag.
+- **Rendering is overridden the normal Hugo way.** There is no per-field partial override hook; a site that needs different field markup overrides `form.html` or `form/field.html` directly, like any other theme partial.
 
 ## Hugo template conventions
 

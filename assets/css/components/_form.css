@@ -15,23 +15,6 @@
   font-weight: var(--header-font-weight);
 }
 
-/* Bootstrap's reboot sizes <legend> like a heading and floats it. A group
- * label should look like any other label. */
-.toph-form legend.form-label {
-  float: none;
-  width: auto;
-  padding: 0;
-  font-size: 1rem;
-  line-height: inherit;
-}
-
-.toph-form fieldset {
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
 .toph-form__description,
 .toph-form__note {
   color: var(--text-muted);
@@ -46,25 +29,9 @@
   font-size: 0.875rem;
 }
 
-/* Leave room before the status line only once it has something to say. */
-.toph-form__status:not(:empty) {
-  margin-top: 0.75rem;
-  font-weight: 500;
-}
-
-.toph-form__status[data-state="sending"] { color: var(--text-muted); }
-.toph-form__status[data-state="success"] { color: var(--form-success); }
-.toph-form__status[data-state="error"]   { color: var(--form-error); }
-
 .toph-form__required {
   margin-inline-start: 0.15rem;
   color: var(--form-error);
-}
-
-.toph-form__noscript {
-  margin: 0.75rem 0 0;
-  font-size: 0.875rem;
-  color: var(--text-muted);
 }
 
 /* Submit button: the brand surface and its paired text color, the same
@@ -82,8 +49,6 @@
   --bs-btn-disabled-color: var(--secondary);
   --bs-btn-disabled-bg: var(--primary);
   --bs-btn-disabled-border-color: var(--primary);
-  --bs-btn-focus-shadow-rgb: none;
-  transition: opacity 0.15s ease;
 }
 
 .btn.toph-form__submit:hover:not(:disabled) {
@@ -94,8 +59,4 @@
   outline: 2px solid var(--text-link);
   outline-offset: 2px;
   box-shadow: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .btn.toph-form__submit { transition: none; }
 }

@@ -16,16 +16,15 @@ description: "Define un formulario en un archivo de datos, colócalo con un shor
 Toph puede mostrar formularios que envían a una URL que tú eliges.
 Un sitio no tiene formularios hasta que añade `data/forms.yaml`, y un formulario solo aparece donde un autor lo coloca.
 
-## Un cuadro de boletín
+== Un cuadro de boletín
 
 {{< form name="newsletter" >}}
 
-## Un formulario de contacto
+== Un formulario de contacto
 
 {{< form name="contact" >}}
 
-## Cómo funciona
+== Cómo funciona
 
 Cada formulario es un formulario HTML normal, así que funciona sin JavaScript.
-Cuando hay JavaScript, el envío ocurre en la página y el resultado se anuncia a los lectores de pantalla.
 Toph no guarda nada: el servidor detrás de la URL decide qué hacer con los datos.
