@@ -89,7 +89,12 @@
         {{- end -}}
     {{- end -}}
     {{- $vars := merge $brand $neutral -}}
-    {{- $css := resources.Get "css/main.css" | css.Build (dict "vars" $vars) | fingerprint }}
+    {{- $build_options := dict "vars" $vars "minify" true -}}
+    {{- /* Source maps include local paths; only serve them in development. */ -}}
+    {{- if hugo.IsServer -}}
+        {{- $build_options = merge $build_options (dict "sourceMap" "linked") -}}
+    {{- end -}}
+    {{- $css := resources.Get "css/main.css" | css.Build $build_options | fingerprint }}
 
     {{/* Vendored stylesheets and companion assets (toph#79, toph#94).
          Served locally to eliminate render-blocking CDN connections.

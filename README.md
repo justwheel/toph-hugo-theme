@@ -705,6 +705,8 @@ Forms are hidden in print.
 ### CSS architecture
 
 Toph uses Hugo's `css.Build` function to bundle modular CSS files into a single stylesheet at build time.
+The bundle is minified before fingerprinting so its URL stays consistent across checkout paths.
+`hugo server` includes a linked source map for inspecting the original CSS files in the browser.
 The source CSS is organized under `assets/css/` in four directories:
 
 ```

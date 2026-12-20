@@ -23,7 +23,7 @@ Report what you verified in each format and call out any remaining gap.
 - Run Hugo from `exampleSite/` with Asciidoctor installed.
   For Pa11y, build with the local server's `--baseURL` so Chromium uses the assets under test.
   Install the workflow's Node tools with `npm ci --prefix .github` from the theme root.
-- CI exercises the `/llms.txt` and forms fixtures and runs Pa11y on sitemap URLs.
+- CI checks stylesheet reproducibility from a second checkout, exercises the `/llms.txt` and forms fixtures, and runs Pa11y on sitemap URLs.
   Follow the workflow for exact invocations and use its artifact as input where required.
   The default audit fails on errors, runs in light mode, and does not replace the dark-mode or print checks below.
 
@@ -76,6 +76,8 @@ Report what you verified in each format and call out any remaining gap.
 - Keep `assets/css/main.css` import-only.
   Add rules to the appropriate underscore-prefixed partial and use custom properties for colors, with values sourced from site config or `data/style.yaml`.
   Test links against the specificity of `main a` when applying component colors.
+  Minify in `css.Build` before fingerprinting; `hugo --minify` does not minify this resource.
+  Keep the linked source map server-only because it contains absolute paths.
 - Keep one set of dark declarations for both the `[data-bs-theme="dark"]` selector and the no-JavaScript OS-preference fallback in `auto`.
   Bootstrap's dark rules require the attribute, so pair its background and foreground tokens even when the attribute is absent.
   Pair light Bootstrap overrides with dark values and keep hover and active surfaces legible.
