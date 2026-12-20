@@ -132,6 +132,8 @@ Report what you verified in each format and call out any remaining gap.
   Verify the HTTP method and give a copy-pasteable `gh` command that reads the payload.
   The user runs it by default.
 - After explicit consent, the agent may create pull request reviews in this repository, add their inline comments, and submit them.
+  The agent may also resolve pull request review threads after showing the exact set of threads and receiving explicit consent to that resolution.
+  Verify that the approved threads are resolved after the write.
   Other writes, including PR creation, edits, and merges, remain the user's responsibility.
   The jwheel.org issue-action delegation does not apply here.
 - For a review, verify and print anchors from the PR head, use lines in the diff on the `RIGHT` side, and end ranges on nonblank lines.
