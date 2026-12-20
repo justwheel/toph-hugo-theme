@@ -89,7 +89,8 @@
         {{- end -}}
     {{- end -}}
     {{- $vars := merge $brand $neutral -}}
-    {{- $build_options := dict "vars" $vars "minify" true -}}
+    {{- $syntax := partialCached "css/syntax-highlighting.html" . -}}
+    {{- $build_options := dict "vars" $vars "minify" true "importContext" (slice $syntax) -}}
     {{- /* Source maps include local paths; only serve them in development. */ -}}
     {{- if hugo.IsServer -}}
         {{- $build_options = merge $build_options (dict "sourceMap" "linked") -}}

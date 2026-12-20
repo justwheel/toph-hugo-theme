@@ -78,6 +78,8 @@ Report what you verified in each format and call out any remaining gap.
   Test links against the specificity of `main a` when applying component colors.
   Minify in `css.Build` before fingerprinting; `hugo --minify` does not minify this resource.
   Keep the linked source map server-only because it contains absolute paths.
+- Keep Chroma's Markdown render hook and Rouge's AsciiDoc class output on the same [syntax palettes](README.md#syntax-highlighting).
+  Bundle the generated palettes through `css.Build` and keep dark syntax rules screen-only.
 - Keep one set of dark declarations for both the `[data-bs-theme="dark"]` selector and the no-JavaScript OS-preference fallback in `auto`.
   Bootstrap's dark rules require the attribute, so pair its background and foreground tokens even when the attribute is absent.
   Pair light Bootstrap overrides with dark values and keep hover and active surfaces legible.

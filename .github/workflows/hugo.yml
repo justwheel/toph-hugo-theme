@@ -80,8 +80,8 @@ jobs:
         env:
           PUPPETEER_SKIP_DOWNLOAD: "true"
 
-      - name: Install Asciidoctor
-        run: sudo gem install asciidoctor --no-document
+      - name: Install Asciidoctor and Rouge
+        run: sudo gem install asciidoctor rouge --no-document
 
       # --- Build and test ---
 
@@ -152,6 +152,9 @@ jobs:
             echo "::error file=layouts/partials/head.html::main.css differs between checkout paths"
             exit 1
           fi
+
+      - name: Verify syntax highlighting
+        run: python3 .github/scripts/check_syntax_highlighting.py exampleSite/public
 
       - name: Verify /llms.txt and source publishing
         env:

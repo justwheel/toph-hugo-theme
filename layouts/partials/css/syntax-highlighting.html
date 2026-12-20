@@ -1,0 +1,24 @@
+{{- $light := css.ChromaStyles (dict
+    "style" "modus-operandi"
+    "omitClassComments" true
+    "targetPath" "css/chroma-light.css"
+) -}}
+{{- $dark := css.ChromaStyles (dict
+    "style" "modus-vivendi"
+    "mode" "dark"
+    "modeSelector" true
+    "classDark" "toph-chroma-dark"
+    "omitClassComments" true
+    "targetPath" "css/chroma-dark.css"
+) -}}
+{{- /* Hugo uses the .chroma background; discard Chroma's separate, global .bg rule. */ -}}
+{{- $light_css := $light.Content | replaceRE `(?m)^\.bg\s*\{[^}]*\}` "" -}}
+{{- $dark_css := $dark.Content | replaceRE `(?m)^\.toph-chroma-dark \.bg\s*\{[^}]*\}` "" -}}
+{{- /* Chroma only accepts a class prefix. Reuse the dark palette for both theme selectors. */ -}}
+{{- $dark_explicit := $dark_css | replaceRE `\.toph-chroma-dark ` `:root[data-bs-theme="dark"] ` -}}
+{{- $dark_auto := $dark_css | replaceRE `\.toph-chroma-dark ` `:root:not([data-bs-theme]) ` -}}
+{{- /* Scope dark colors to screens so print always uses the light palette. */ -}}
+{{- $css := printf "%s\n@media screen {\n%s\n}\n@media screen and (prefers-color-scheme: dark) {\n%s\n}\n" $light_css $dark_explicit $dark_auto -}}
+{{- /* Rouge shares Chroma's token class names. */ -}}
+{{- $css = $css | replaceRE `\.chroma\b` `:is(.chroma, .rouge)` -}}
+{{- return (resources.FromString "css/syntax-highlighting.css" $css) -}}

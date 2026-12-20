@@ -22,6 +22,7 @@
 @import './components/_asciidoc-admonition.css';
 @import './components/_blockquote.css';
 @import './components/_code.css';
+@import './syntax-highlighting.css';
 @import './components/_pdf-download.css';
 @import './components/_team.css';
 @import './components/_tweet-archive.css';

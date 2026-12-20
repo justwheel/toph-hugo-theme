@@ -707,6 +707,7 @@ Forms are hidden in print.
 Toph uses Hugo's `css.Build` function to bundle modular CSS files into a single stylesheet at build time.
 The bundle is minified before fingerprinting so its URL stays consistent across checkout paths.
 `hugo server` includes a linked source map for inspecting the original CSS files in the browser.
+The generated syntax palettes are imported through `css.Build` into the same stylesheet.
 The source CSS is organized under `assets/css/` in four directories:
 
 ```
@@ -726,6 +727,30 @@ To override a neutral value for your site, create a matching `data/style.yaml` i
 Keep the `light:`/`dark:` nesting; a flat key is silently ignored.
 
 To add new CSS for a new component, create a new `_component-name.css` file in the appropriate directory and add an `@import` line to `main.css`.
+
+### Syntax highlighting
+
+Language-labelled Markdown fences use class-based Chroma highlighting automatically.
+Code uses the Modus Operandi palette in light mode and Modus Vivendi in dark mode, including automatic mode without JavaScript.
+Printed code uses the light palette.
+Fences without a language stay plain with Hugo's default settings.
+A site can replace Toph's behavior by providing its own code-block render hook in `layouts/_default/_markup/render-codeblock.html`.
+The theme hook uses the theme palettes in place of `markup.highlight.style` and overrides `markup.highlight.noClasses` for the fences it renders.
+
+For AsciiDoc, install Asciidoctor and Rouge with `gem install asciidoctor rouge` and merge these attributes into the **site's** Hugo configuration:
+
+```yaml
+markup:
+  asciidocExt:
+    attributes:
+      source-highlighter: rouge
+      rouge-css: class
+```
+
+Once enabled, Rouge uses the same color palettes as Markdown.
+Source blocks without a supported Rouge lexer remain readable as plain code.
+If you enable Rouge without installing the gem, Asciidoctor warns and renders the source as plain code.
+Sites that do not enable Rouge can continue to render AsciiDoc without it.
 
 ### Print stylesheet
 

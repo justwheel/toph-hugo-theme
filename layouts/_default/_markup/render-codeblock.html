@@ -1,0 +1,6 @@
+{{- /* Match Hugo's native trailing newline while keeping fence options and attributes. */ -}}
+{{- $code := .Inner -}}
+{{- if and $code (not (strings.HasSuffix $code "\n")) -}}
+    {{- $code = printf "%s\n" $code -}}
+{{- end -}}
+{{- (transform.HighlightCodeBlock . (dict "code" $code "noClasses" false)).Wrapped -}}

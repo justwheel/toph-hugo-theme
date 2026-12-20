@@ -49,8 +49,9 @@ security:
 markup:
   asciidocExt:
     preserveTOC: true
-  highlight:
-    style: github
+    attributes:
+      source-highlighter: rouge
+      rouge-css: class
 
 
 # --- privacy settings ---
