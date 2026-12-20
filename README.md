@@ -737,16 +737,24 @@ Fences without a language stay plain with Hugo's default settings.
 A site can replace Toph's behavior by providing its own code-block render hook in `layouts/_default/_markup/render-codeblock.html`.
 The theme hook uses the theme palettes in place of `markup.highlight.style` and overrides `markup.highlight.noClasses` for the fences it renders.
 
-For AsciiDoc, install Asciidoctor and Rouge with `gem install asciidoctor rouge` and merge these attributes into the **site's** Hugo configuration:
+For consistent highlighting with Hugo's [`highlight` shortcode](https://gohugo.io/shortcodes/highlight/) and [`transform.Highlight` function](https://gohugo.io/functions/transform/highlight/), set `markup.highlight.noClasses` to `false` in your site's Hugo configuration.
+For AsciiDoc highlighting, install Asciidoctor and Rouge with `gem install asciidoctor rouge`.
+
+The [example site](exampleSite/config.yaml) enables both:
 
 ```yaml
 markup:
   asciidocExt:
+    preserveTOC: true
     attributes:
       source-highlighter: rouge
       rouge-css: class
+  highlight:
+    noClasses: false
 ```
 
+Merge the relevant settings into your site's existing `markup` configuration.
+The `preserveTOC` setting controls AsciiDoc tables of contents independently of highlighting.
 Once enabled, Rouge uses the same color palettes as Markdown.
 Source blocks without a supported Rouge lexer remain readable as plain code.
 If you enable Rouge without installing the gem, Asciidoctor warns and renders the source as plain code.
