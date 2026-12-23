@@ -27,7 +27,7 @@
       .Params.image/logo   — custom front matter fields from the term's _index.md
       .Content             — rendered Markdown/AsciiDoc body from _index.md
       .Pages.ByDate.Reverse  — pages sorted newest-first
-      .Params.description   — optional front-matter summary for a post
+      .Description          — optional front-matter summary for a post
       .Plain                — full page content with HTML stripped (safe plain text)
       truncate              — Hugo function that trims a string to N chars + "…"
 */}}
@@ -123,7 +123,7 @@
                             {{ end }}
                             {{/*
                                 Excerpt for each recent post:
-                                  1. Prefer .Params.description (hand-written summary)
+                                  1. Prefer .Description (hand-written summary)
                                   2. Fall back to truncated .Plain (safe plaintext).
                                      Length controlled by params.layouts.categories.excerpt_length
                                      in config.yaml (defaults to 250).
@@ -131,7 +131,7 @@
                                 "&rsquo;" → "'") so excerpts render as plain text, not
                                 escaped strings.
                             */}}
-                            {{ with .Params.description | default (.Plain | htmlUnescape | truncate $excerptLength) }}
+                            {{ with .Description | default (.Plain | htmlUnescape | truncate $excerptLength) }}
                             <p class="term-excerpt text-muted mb-0 mt-1">
                                 {{ . }}
                             </p>

@@ -107,7 +107,7 @@
                         truncated plaintext. htmlUnescape converts HTML entities
                         so excerpts render cleanly.
                     */}}
-                    {{ with .Params.description | default (.Plain | htmlUnescape | truncate 250) }}
+                    {{ with .Description | default (.Plain | htmlUnescape | truncate 250) }}
                     <p class="term-excerpt text-muted mb-0 mt-1">{{ . }}</p>
                     {{ end }}
                 </li>

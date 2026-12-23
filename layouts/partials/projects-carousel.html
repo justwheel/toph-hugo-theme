@@ -8,7 +8,7 @@
     Receives the filtered project page collection from the caller (e.g., biography.html).
     Each page exposes:
       - .Param "icon"                              — project logo or icon
-      - .Param "title"                             — text fallback if no icon
+      - .Title                                     — text fallback if no icon
       - .Slug                                      — target section anchor
 
     Icon rendering:
@@ -40,7 +40,7 @@
               <img src="{{ $src }}" class="img-fluid d-block my-5 mx-auto pc-fixed-height" alt="{{ $altText }}" title="{{ $altText }}" loading="{{ $loading }}">
             {{- end -}}
           {{ else }}
-            <h3 class="d-flex align-items-center justify-content-center my-5 pc-fixed-height">{{ $value.Param "title" }}</h3>
+            <h3 class="d-flex align-items-center justify-content-center my-5 pc-fixed-height">{{ $value.Title }}</h3>
           {{ end }}
         </a>
       </div>

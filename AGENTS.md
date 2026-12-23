@@ -34,7 +34,6 @@ Report what you verified in each format and call out any remaining gap.
   A `partialCached` call may execute more than once under concurrency.
 - Read reserved front-matter fields with Page methods such as `.Title`, `.Date`, and `.Description`.
   Keep `site.Params` for site configuration and page params for custom fields.
-  See [Toph issue #103](https://github.com/justwheel/toph-hugo-theme/issues/103) for the outstanding migration.
 - Keep explicit language weights in multilingual configs for deterministic ordering.
   Keep both blog archetypes aligned; AsciiDoc uses `:toc:` instead of the Markdown `toc` parameter.
   See [homepage setup](README.md#homepage-and-layout-setup) before changing layout lookup; Hugo silently falls back to a list without an explicit homepage layout.

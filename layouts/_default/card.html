@@ -32,7 +32,7 @@
         {{- $page.Date.Format (site.Params.date_format | default "2006 January 02") -}}
     </time>
     <p class="recent-featured-excerpt">
-        {{- $page.Params.description | default ($page.Plain | htmlUnescape | truncate $excerptLen) -}}
+        {{- $page.Description | default ($page.Plain | htmlUnescape | truncate $excerptLen) -}}
     </p>
 </div>
 {{- else -}}
@@ -44,7 +44,7 @@
         {{- $page.Date.Format (site.Params.date_format | default "2006 January 02") -}}
     </time>
     <p class="recent-card-excerpt">
-        {{- $page.Params.description | default ($page.Plain | htmlUnescape | truncate $excerptLen) -}}
+        {{- $page.Description | default ($page.Plain | htmlUnescape | truncate $excerptLen) -}}
     </p>
 </div>
 {{- end -}}

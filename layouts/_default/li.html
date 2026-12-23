@@ -41,11 +41,11 @@
     {{/*
         Excerpt logic — show a short preview of each post's content.
         Priority order:
-          1. Use .Params.description if the author set one in front matter.
+          1. Use .Description if the author set one in front matter.
           2. Otherwise, fall back to truncated .Plain (safe plaintext).
         htmlUnescape converts HTML entities so excerpts render cleanly.
     */}}
-    {{ with $page.Params.description | default ($page.Plain | htmlUnescape | truncate $excerptLen) }}
+    {{ with $page.Description | default ($page.Plain | htmlUnescape | truncate $excerptLen) }}
     <p class="term-excerpt text-muted mb-0 mt-1">
         {{ . }}
     </p>
