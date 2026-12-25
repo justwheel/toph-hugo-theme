@@ -150,8 +150,11 @@ Report what you verified in each format and call out any remaining gap.
   Never reset without permission or bypass signing or hooks.
   Check `git status --porcelain` before staging; prefer scoped paths or globs that exclude unrelated work.
 - Use `<gitmoji> <component>: <summary>`, optionally with a parenthesized subscope.
+  A commit touching several areas stacks one gitmoji per area and comma-separates the components, as in `👷⬆️ ci, themes(toph): Bump Hugo CI, advance theme pin`.
   Explain why in the body, typically in three to six sentences.
-  Limit the subject to 50 characters and greedily wrap body lines at 72.
+  Limit the subject to 50 characters.
+  Wrap body lines greedily at 72 columns: fill each line with every word that fits, breaking a hyphenated compound after its hyphen when the part before the hyphen fits and the whole compound does not.
+  A body line that could have taken the next word is a wrapping bug.
   Backtick technical names and paths without splitting code spans; leave commit hashes bare.
 - Verify the exact current model and context window for `Assisted-by: <model name> (<context window>)`.
   Use `--gpg-sign` and `--signoff`; never type `Signed-off-by` manually.
