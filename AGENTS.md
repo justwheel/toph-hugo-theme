@@ -3,7 +3,7 @@
 ## Scope and build
 
 This guide governs Toph; downstream repositories own their content, editorial policies, and deployment.
-Use the [README](README.md) for feature setup, `theme.toml` for the Hugo support floor, and [the workflow](.github/workflows/hugo.yml) for the CI version and commands.
+Use the [README](README.md) for feature setup, `theme.toml` for the Hugo support floor, and the [Hugo build action](.github/actions/setup-hugo-build/action.yml) for the CI versions.
 Keep the support floor separate from the CI pin.
 Use the plain Hugo release where Hugo no longer ships editions; do not gate behavior on `hugo.IsExtended` or `hugoVersion.extended`.
 Toph uses `css.Build` without Sass; the CI Sass installation is intentional.
@@ -23,9 +23,8 @@ Report what you verified in each format and call out any remaining gap.
 - Run Hugo from `exampleSite/` with Asciidoctor installed.
   For Pa11y, build with the local server's `--baseURL` so Chromium uses the assets under test.
   Install the workflow's Node tools with `npm ci --prefix .github` from the theme root.
-- CI checks stylesheet reproducibility from a second checkout, exercises the `/llms.txt` and forms fixtures, and runs Pa11y on sitemap URLs.
-  Follow the workflow for exact invocations and use its artifact as input where required.
-  The default audit fails on errors, runs in light mode, and does not replace the dark-mode or print checks below.
+- The [verification workflow](.github/workflows/verify.yml) checks stylesheet reproducibility, exercises the `/llms.txt` and forms fixtures, and audits every sitemap URL in light, dark, and print modes.
+  Follow the workflow for exact commands and audit reports.
 
 ## Templates and content
 
@@ -88,7 +87,7 @@ Report what you verified in each format and call out any remaining gap.
 - Check WCAG AA contrast on the actual surfaces, including the lightest dark-mode card, hover, or active surface that can carry the text.
   Check Arabic RTL for layout changes.
   For color changes, explicitly exercise dark mode with a `--config` overlay or browser emulation, and check the `auto` fallback with JavaScript disabled and dark preference emulated.
-  Use `.github/scripts/print_contrast.py` for print changes; it is separate from CI.
+  Use `.github/scripts/print_contrast.py` for local verification of print changes.
 - Measure before optimizing: identify the actual LCP element and its phases in Lighthouse's `lcp-breakdown-insight`.
   Check which audit keys exist in the installed Lighthouse version.
   Isolate suspected third-party costs and compare repeated runs instead of drawing conclusions from one score.

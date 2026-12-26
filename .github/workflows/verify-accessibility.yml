@@ -1,0 +1,153 @@
+---
+name: Verify accessibility
+
+on:
+  workflow_call:
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  AUDIT_URL: http://localhost:3000/
+  HUGO_ENVIRONMENT: production
+  PLAYWRIGHT_VERSION: "1.60.0"
+
+jobs:
+  audit-build:
+    name: Build local audit site
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: recursive
+      - uses: ./.github/actions/setup-hugo-build
+      - name: Build the example site for localhost
+        working-directory: exampleSite
+        run: hugo --minify --baseURL "$AUDIT_URL" --destination "$RUNNER_TEMP/audit-site"
+      - name: Share the audit site with the browser jobs
+        uses: actions/upload-artifact@v7
+        with:
+          name: audit-site
+          path: ${{ runner.temp }}/audit-site
+          if-no-files-found: error
+          retention-days: 1
+
+  screen:
+    name: Pa11y (${{ matrix.mode }})
+    needs: audit-build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [light, dark]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v8
+        with:
+          name: audit-site
+          path: ${{ runner.temp }}/audit-site
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: .github/package-lock.json
+      - name: Install Pa11y and the local server
+        run: npm ci --prefix .github
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: "true"
+      - name: Audit the sitemap
+        env:
+          MODE: ${{ matrix.mode }}
+        run: bash .github/scripts/audit_screen.sh
+
+      - name: Upload screen report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: accessibility-${{ matrix.mode }}
+          path: ${{ runner.temp }}/report/
+          if-no-files-found: ignore
+
+  print:
+    name: Print contrast and color-mode smoke checks
+    needs: audit-build
+    runs-on: ubuntu-24.04
+    outputs:
+      print: ${{ steps.contrast.outcome }}
+      smoke: ${{ steps.smoke.outcome }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v8
+        with:
+          name: audit-site
+          path: ${{ runner.temp }}/audit-site
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - name: Cache Playwright browsers
+        uses: actions/cache@v5
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ env.PLAYWRIGHT_VERSION }}
+      - name: Install Playwright and Chromium
+        run: |
+          python -m pip install "playwright==$PLAYWRIGHT_VERSION"
+          python -m playwright install --with-deps chromium
+
+      - name: Start the local server
+        run: |
+          report="$RUNNER_TEMP/report"
+          mkdir "$report"
+          python -m http.server --bind 127.0.0.1 --directory "$RUNNER_TEMP/audit-site" 3000 \
+            > "$report/server.log" 2>&1 &
+          printf 'AUDIT_SERVER_PID=%s\n' "$!" >> "$GITHUB_ENV"
+          for attempt in {1..20}; do
+            curl --fail --silent "$AUDIT_URL" -o /dev/null && break
+            sleep 0.5
+          done
+          curl --fail --silent --show-error "$AUDIT_URL" -o /dev/null
+
+      - name: Verify automatic mode and no-JavaScript rendering
+        id: smoke
+        run: |
+          python .github/scripts/check_color_modes.py 2>&1 | tee "$RUNNER_TEMP/report/smoke.log"
+
+      - name: Audit full-sitemap print contrast
+        id: contrast
+        if: ${{ !cancelled() && steps.smoke.outcome != 'skipped' }}
+        run: |
+          python .github/scripts/print_contrast.py --base-url "$AUDIT_URL" 2>&1 \
+            | tee "$RUNNER_TEMP/report/print.log"
+
+      - name: Stop the local server
+        if: ${{ always() && env.AUDIT_SERVER_PID != '' }}
+        run: kill "$AUDIT_SERVER_PID" 2>/dev/null || true
+
+      - name: Upload print and smoke reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: accessibility-print
+          path: ${{ runner.temp }}/report/
+          if-no-files-found: ignore
+
+  summary:
+    name: Accessibility summary
+    if: ${{ !cancelled() }}
+    needs: [audit-build, screen, print]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: accessibility-*
+          path: ${{ runner.temp }}/reports
+      - name: Summarize accessibility results
+        if: ${{ !cancelled() }}
+        env:
+          BUILD_RESULT: ${{ needs.audit-build.result }}
+          SCREEN_RESULT: ${{ needs.screen.result }}
+          PRINT_RESULT: ${{ needs.print.outputs.print }}
+          SMOKE_RESULT: ${{ needs.print.outputs.smoke }}
+        run: bash .github/scripts/accessibility_summary.sh

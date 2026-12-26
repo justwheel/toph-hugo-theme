@@ -1,0 +1,61 @@
+---
+name: Set up the Hugo build
+description: Install the pinned Hugo and Sass binaries and the AsciiDoc tools.
+
+runs:
+  using: composite
+  steps:
+    - name: Set build environment
+      shell: bash
+      run: |
+        {
+          echo 'HUGO_VERSION=0.173.0'
+          echo 'DART_SASS_VERSION=1.106.1'
+          printf 'HUGO_CACHEDIR=%s/hugo_cache\n' "$RUNNER_TEMP"
+        } >> "$GITHUB_ENV"
+
+    - name: Cache Hugo CLI
+      id: cache-hugo
+      uses: actions/cache@v5
+      with:
+        path: /usr/local/bin/hugo
+        key: hugo-${{ env.HUGO_VERSION }}-linux-amd64
+
+    - name: Install Hugo CLI
+      if: steps.cache-hugo.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        curl --fail --silent --show-error --location \
+          --output "$RUNNER_TEMP/hugo.deb" \
+          "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_${HUGO_VERSION}_linux-amd64.deb"
+        sudo dpkg -i "$RUNNER_TEMP/hugo.deb"
+
+    - name: Cache Dart Sass
+      id: cache-sass
+      uses: actions/cache@v5
+      with:
+        path: /usr/local/bin/sass
+        key: dart-sass-${{ env.DART_SASS_VERSION }}-linux-x64
+
+    - name: Install Dart Sass
+      if: steps.cache-sass.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        curl --fail --silent --show-error --location \
+          --output "$RUNNER_TEMP/dart-sass.tar.gz" \
+          "https://github.com/sass/dart-sass/releases/download/${DART_SASS_VERSION}/dart-sass-${DART_SASS_VERSION}-linux-x64.tar.gz"
+        tar -xzf "$RUNNER_TEMP/dart-sass.tar.gz" -C "$RUNNER_TEMP"
+        sudo cp "$RUNNER_TEMP/dart-sass/sass" /usr/local/bin/sass
+
+    - name: Install Asciidoctor and Rouge
+      shell: bash
+      run: sudo gem install asciidoctor rouge --no-document
+
+    - name: Cache Hugo resources
+      uses: actions/cache@v5
+      with:
+        path: ${{ env.HUGO_CACHEDIR }}
+        key: hugo-cache-${{ github.job }}-${{ github.run_id }}
+        restore-keys: |
+          hugo-cache-${{ github.job }}-
+          hugo-cache-

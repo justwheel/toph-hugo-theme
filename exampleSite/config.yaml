@@ -125,7 +125,7 @@ params:
       primary: "#8c1515"
       secondary: "#ffffff"
       accent: "#696349"
-      background: "#ffffff"
+      background: "#f8f9fa"
     dark:
       primary: "#ac3939"
       secondary: "#ffffff"

@@ -13,7 +13,7 @@ Two contrast passes are measured for every element that owns a text node:
 Why a matrix: print styling is shared, but the color tokens that reach it are
 not. Light tokens are baked into the compiled stylesheet, dark tokens arrive
 from an inline <style> block, and the no-JS path never sets data-bs-theme at
-all. A single crawl cannot prove all four paths, so the default matrix runs
+all. A single crawl cannot prove all three paths, so the default matrix runs
 light, dark, and no-JS dark; `--skip-no-js` drops the third.
 
 The audit measures computed CSS, which is what the theme controls. Chromium
@@ -25,9 +25,8 @@ Usage:
     python3 .github/scripts/print_contrast.py --base-url http://localhost:3001/ \\
         --forced-dark
 
-The script is intentionally not wired into CI yet; dual-mode auditing belongs
-to toph#78. Exit status is 1 when any reading fails, including a color value
-the parser cannot read.
+CI runs the default matrix against the example-site sitemap. Exit status is 1
+when any reading fails or the crawl does not cover every requested page.
 """
 
 from __future__ import annotations
@@ -38,8 +37,6 @@ import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.parse import urlparse
-
-from playwright.sync_api import sync_playwright
 
 AA_NORMAL = 4.5
 AA_LARGE = 3.0
@@ -264,38 +261,61 @@ def sitemap_paths(base_url: str) -> list[str]:
     import urllib.request
 
     root = base_url.rstrip("/") + "/"
+    origin = urlparse(root)
     seen_sitemaps: set[str] = set()
     paths: list[str] = []
 
     def locals_of(element, name: str):
         return [child for child in element if child.tag.split("}")[-1] == name]
 
+    def local_url(url: str):
+        parsed = urlparse(url)
+        if (
+            (parsed.scheme, parsed.netloc) != (origin.scheme, origin.netloc)
+            or not parsed.path.startswith(origin.path)
+            or parsed.fragment
+        ):
+            raise ValueError(f"Unexpected sitemap URL outside {root}: {url}")
+        return parsed
+
+    def locations(tree, entry_name: str, url: str):
+        entries = locals_of(tree, entry_name)
+        if not entries:
+            raise ValueError(f"No {entry_name} entries in {url}")
+        for entry in entries:
+            locations = locals_of(entry, "loc")
+            if len(locations) != 1 or not (locations[0].text or "").strip():
+                raise ValueError(f"Expected one nonempty {entry_name} location in {url}")
+            yield locations[0].text.strip()
+
     def fetch(url: str) -> None:
+        local_url(url)
         if url in seen_sitemaps:
             return
         seen_sitemaps.add(url)
         with urllib.request.urlopen(url, timeout=30) as response:
+            local_url(response.geturl())
             tree = ET.fromstring(response.read())
 
         kind = tree.tag.split("}")[-1]
         if kind == "sitemapindex":
-            for sitemap in locals_of(tree, "sitemap"):
-                for loc in locals_of(sitemap, "loc"):
-                    if loc.text:
-                        fetch(loc.text.strip())
+            for location in locations(tree, "sitemap", url):
+                fetch(location)
             return
 
-        for url_element in locals_of(tree, "url"):
-            for loc in locals_of(url_element, "loc"):
-                if not loc.text:
-                    continue
-                parsed = urlparse(loc.text.strip())
-                path = parsed.path or "/"
-                if parsed.query:
-                    path = f"{path}?{parsed.query}"
-                paths.append(path)
+        if kind != "urlset":
+            raise ValueError(f"Unexpected sitemap root in {url}: {kind}")
+
+        for location in locations(tree, "url", url):
+            parsed = local_url(location)
+            path = "/" + parsed.path.removeprefix(origin.path)
+            if parsed.query:
+                path = f"{path}?{parsed.query}"
+            paths.append(path)
 
     fetch(root + "sitemap.xml")
+    if not paths:
+        raise ValueError(f"No pages found in the sitemap at {root}")
     # Preserve sitemap order, drop duplicates.
     return list(dict.fromkeys(paths))
 
@@ -308,13 +328,18 @@ def audit_mode(browser, base_url: str, mode: str, color_scheme: str, java_script
 
     for path in paths:
         try:
-            page.goto(base_url.rstrip("/") + path, wait_until="load", timeout=30000)
+            response = page.goto(base_url.rstrip("/") + path, wait_until="load", timeout=30000)
+            if response is None or not response.ok:
+                status = response.status if response else "no response"
+                raise RuntimeError(f"HTTP {status}")
+            page.evaluate(SETTLE_JS)
+            items = page.evaluate(COLLECT_JS)
+            if not items:
+                raise RuntimeError("no visible text to audit")
         except Exception as exc:  # noqa: BLE001 - report and continue the crawl
             print(f"  ! {mode}: {path} failed to load: {exc}", file=sys.stderr)
             continue
         result.pages += 1
-        page.evaluate(SETTLE_JS)
-        items = page.evaluate(COLLECT_JS)
         for item in items:
             threshold = AA_LARGE if is_large(item["fontSize"], item["fontWeight"]) else AA_NORMAL
             color = parse_color(item["color"])
@@ -393,13 +418,13 @@ def write_pdfs(browser, base_url: str, mode: str, color_scheme: str, paths: list
     context.close()
 
 
-def summarise(results: list[ModeResult]) -> tuple[int, int, int]:
+def summarise(results: list[ModeResult], expected_pages: int) -> tuple[int, int, int]:
     """Print the report. Returns (fails, warns, passes) for unique readings."""
     fails = warns = passes = 0
     for result in results:
         print()
         print("=" * 78)
-        print(f"MODE: {result.mode}  ({result.pages} pages)")
+        print(f"MODE: {result.mode}  ({result.pages}/{expected_pages} pages)")
         print("=" * 78)
         for backgrounds_on in (False, True):
             label = "backgrounds ON" if backgrounds_on else "backgrounds OFF"
@@ -436,6 +461,8 @@ def summarise(results: list[ModeResult]) -> tuple[int, int, int]:
 
 
 def main() -> int:
+    from playwright.sync_api import sync_playwright
+
     parser = argparse.ArgumentParser(description="Print-mode contrast audit for Toph.")
     parser.add_argument("--base-url", required=True, help="Base URL of the built site, e.g. http://localhost:3000/")
     parser.add_argument("--path", action="append", dest="paths", help="Path to audit (repeatable). Defaults to sitemap.xml.")
@@ -476,8 +503,8 @@ def main() -> int:
                 write_pdfs(browser, args.base_url, mode, scheme, pdf_paths)
         browser.close()
 
-    fails, _, _ = summarise(results)
-    return 1 if fails else 0
+    fails, _, _ = summarise(results, len(paths))
+    return 1 if fails or any(result.pages != len(paths) for result in results) else 0
 
 
 if __name__ == "__main__":

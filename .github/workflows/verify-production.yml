@@ -1,0 +1,67 @@
+---
+name: Verify the production build
+
+on:
+  workflow_call:
+    inputs:
+      publish:
+        type: boolean
+        default: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  HUGO_ENVIRONMENT: production
+
+jobs:
+  build:
+    name: Production build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          submodules: recursive
+
+      - uses: ./.github/actions/setup-hugo-build
+
+      - name: Setup Pages
+        if: inputs.publish
+        id: pages
+        uses: actions/configure-pages@v6
+
+      - name: Build with Hugo
+        id: production
+        working-directory: exampleSite
+        env:
+          PAGES_BASE_URL: ${{ steps.pages.outputs.base_url }}
+        run: |
+          base_url=${PAGES_BASE_URL:-$(hugo config --format json | jq -er '.baseurl')}
+          base_url="${base_url%/}/"
+          hugo --minify --baseURL "$base_url"
+          printf 'base_url=%s\n' "$base_url" >> "$GITHUB_OUTPUT"
+
+      - name: Verify reproducible stylesheet
+        env:
+          PAGES_BASE_URL: ${{ steps.production.outputs.base_url }}
+        run: bash .github/scripts/check_stylesheet.sh
+
+      - name: Verify syntax highlighting
+        run: python3 .github/scripts/check_syntax_highlighting.py exampleSite/public
+
+      - name: Verify /llms.txt and source publishing
+        env:
+          LLMS_PUBLIC: exampleSite/public
+          LLMS_BASE_URL: ${{ steps.production.outputs.base_url }}
+        run: .github/scripts/llms_fixture.sh
+
+      - name: Verify forms
+        run: .github/scripts/forms_fixture.sh
+
+      - name: Upload GitHub Pages artifact
+        if: inputs.publish
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: ./exampleSite/public
