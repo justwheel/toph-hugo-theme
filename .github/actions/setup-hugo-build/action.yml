@@ -9,14 +9,14 @@ runs:
       shell: bash
       run: |
         {
-          echo 'HUGO_VERSION=0.173.0'
-          echo 'DART_SASS_VERSION=1.106.1'
+          echo 'HUGO_VERSION=0.173.2'
+          echo 'DART_SASS_VERSION=2.3.0'
           printf 'HUGO_CACHEDIR=%s/hugo_cache\n' "$RUNNER_TEMP"
         } >> "$GITHUB_ENV"
 
     - name: Cache Hugo CLI
       id: cache-hugo
-      uses: actions/cache@v5
+      uses: actions/cache@v6
       with:
         path: /usr/local/bin/hugo
         key: hugo-${{ env.HUGO_VERSION }}-linux-amd64
@@ -31,28 +31,39 @@ runs:
         sudo dpkg -i "$RUNNER_TEMP/hugo.deb"
 
     - name: Cache Dart Sass
-      id: cache-sass
-      uses: actions/cache@v5
+      uses: actions/cache@v6
       with:
-        path: /usr/local/bin/sass
+        path: ${{ runner.temp }}/dart-sass.tar.gz
         key: dart-sass-${{ env.DART_SASS_VERSION }}-linux-x64
 
     - name: Install Dart Sass
-      if: steps.cache-sass.outputs.cache-hit != 'true'
       shell: bash
       run: |
-        curl --fail --silent --show-error --location \
-          --output "$RUNNER_TEMP/dart-sass.tar.gz" \
-          "https://github.com/sass/dart-sass/releases/download/${DART_SASS_VERSION}/dart-sass-${DART_SASS_VERSION}-linux-x64.tar.gz"
-        tar -xzf "$RUNNER_TEMP/dart-sass.tar.gz" -C "$RUNNER_TEMP"
-        sudo cp "$RUNNER_TEMP/dart-sass/sass" /usr/local/bin/sass
+        archive="$RUNNER_TEMP/dart-sass.tar.gz"
+        if [[ ! -f "$archive" ]]; then
+          curl --fail --silent --show-error --location \
+            --output "$archive" \
+            "https://github.com/sass/dart-sass/releases/download/${DART_SASS_VERSION}/dart-sass-${DART_SASS_VERSION}-linux-x64.tar.gz"
+        fi
+        tar -xzf "$archive" -C "$RUNNER_TEMP"
+        sudo cp -R "$RUNNER_TEMP/dart-sass" /usr/local/lib/
+        sudo ln -sfnT /usr/local/lib/dart-sass/sass /usr/local/bin/sass
+
+    - name: Verify Hugo and Dart Sass versions
+      shell: bash
+      run: |
+        hugo_version=$(hugo version)
+        sass_version=$(sass --version)
+        printf '%s\nDart Sass %s\n' "$hugo_version" "$sass_version"
+        [[ "$hugo_version" == "hugo v${HUGO_VERSION}-"* ]]
+        [[ "$sass_version" == "$DART_SASS_VERSION" ]]
 
     - name: Install Asciidoctor and Rouge
       shell: bash
       run: sudo gem install asciidoctor rouge --no-document
 
     - name: Cache Hugo resources
-      uses: actions/cache@v5
+      uses: actions/cache@v6
       with:
         path: ${{ env.HUGO_CACHEDIR }}
         key: hugo-cache-${{ github.job }}-${{ github.run_id }}
