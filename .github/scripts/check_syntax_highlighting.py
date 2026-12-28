@@ -28,6 +28,7 @@ class HighlightedPage(HTMLParser):
         if tag == "pre":
             self.in_block = self.block_class in classes
             if self.in_block:
+                assert attrs.get("tabindex") == "0", f"{self.block_class} block must be keyboard-scrollable"
                 self.highlighted_blocks += 1
         if self.in_block:
             assert not re.search(r"(?:^|;)\s*(?:color|background(?:-color)?)\s*:",

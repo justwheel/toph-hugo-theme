@@ -3,7 +3,8 @@
 
     Markdown is rendered by Goldmark and receives Hugo render hooks directly.
     Asciidoctor bypasses those hooks, so its rendered HTML needs equivalent
-    heading-anchor and baseURL-subpath link handling here.
+    heading anchors, keyboard-scrollable code blocks, and baseURL-subpath link
+    handling here.
 */ -}}
 
 {{- $page := . -}}
@@ -27,6 +28,11 @@
         `(<h[2-6] id="([^"]+)"[^>]*>.+?)(</h[2-6]>)`
         `${1}&nbsp;<a class="hanchor" href="#${2}" aria-label="Anchor link">🔗</a>${3}`
     -}}
+
+
+    {{/* Asciidoctor's Rouge adapter emits this opening tag for highlighted blocks. */}}
+
+    {{- $content = replace $content `<pre class="rouge highlight">` `<pre class="rouge highlight" tabindex="0">` -}}
 
 
     {{/* --- Rebase root-relative links for subpath deployments --- */}}
