@@ -20,6 +20,10 @@
   animation: category-fade-in 0.4s ease-out both;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .category-card { animation: none; }
+}
+
 @keyframes category-fade-in {
   from {
     opacity: 0;
