@@ -37,13 +37,18 @@ jq -n --arg mode "$MODE" --arg chrome "$chrome" --arg output "$report/pa11y.json
   {
     defaults: {
       standard: "WCAG2AA",
-      runners: ["htmlcs"],
+      runners: ["htmlcs", "axe"],
+      levelCapWhenNeedsReview: "notice",
+      includeNotices: false,
       reporters: ["cli", ["json", {fileName: $output}]],
       wait: (if $mode == "light" then 250 else 0 end),
       useIncognitoBrowserContext: true,
       chromeLaunchConfig: {
         executablePath: $chrome,
-        args: ["--no-sandbox", "--disable-setuid-sandbox", "--force-dark-mode"]
+        args: [
+          "--no-sandbox", "--disable-setuid-sandbox", "--force-dark-mode",
+          "--force-prefers-reduced-motion"
+        ]
       },
       actions: ([
         "wait for element html[data-bs-theme=dark] to be added",
