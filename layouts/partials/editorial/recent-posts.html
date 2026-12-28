@@ -1,0 +1,16 @@
+{{- $posts := where (where site.RegularPages "Section" "blog") "Params.hide_sitemap" "ne" true -}}
+{{- $limit := 3 -}}
+{{- if isset .Params.editorial_home "recent_posts" -}}
+    {{- $limit = .Params.editorial_home.recent_posts -}}
+{{- end -}}
+{{- if and $posts (gt $limit 0) -}}
+    <section class="editorial-wrap editorial-recent">
+        <h2>{{ i18n "recent_posts.title" }}</h2>
+        <ul class="editorial-posts">
+            {{ range first $limit $posts.ByDate.Reverse }}
+                <li>{{ partial "editorial/article-preview.html" (dict "page" . "nested" true) }}</li>
+            {{ end }}
+        </ul>
+        {{ with site.GetPage "/blog" }}<p><a href="{{ .RelPermalink }}">{{ i18n "recent_posts.view_all" }}</a></p>{{ end }}
+    </section>
+{{- end -}}

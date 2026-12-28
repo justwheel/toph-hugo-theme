@@ -1,0 +1,60 @@
+{{- $page := . -}}
+{{- $home := .Params.editorial_home -}}
+<div class="editorial-wrap editorial-hero{{ if $home.artwork }} editorial-hero-split{{ end }}">
+    <div>
+        <h1>{{ site.Params.biography.tagline | default (.Title | default site.Title) }}</h1>
+        {{ with $home.intro }}<p class="editorial-intro">{{ . }}</p>{{ end }}
+        {{ with $home.actions }}
+            <div class="editorial-actions">
+                {{ range $index, $action := . }}
+                    {{ $class := cond (eq $index 0) "editorial-action-primary" "editorial-action-secondary" }}
+                    {{ with site.GetPage $action.page }}
+                        {{ partial "editorial/link.html" (dict "page" . "label" $action.label "fragment" $action.fragment "class" $class) }}
+                    {{ else }}
+                        {{ errorf "editorial action page %q was not found in %s" $action.page $page.Path }}
+                    {{ end }}
+                {{ end }}
+            </div>
+        {{ end }}
+    </div>
+    {{ with $home.artwork }}
+        {{ partial "editorial/image.html" (merge . (dict "class" "editorial-hero-art" "max_width" 800)) }}
+    {{ end }}
+</div>
+{{ with $home.band }}
+    <section class="editorial-band">
+        <div class="editorial-wrap">
+            <h2{{ with .id }} id="{{ . }}"{{ end }}>{{ .title }}</h2>
+            <div>{{ partial "render-page-content.html" (dict "page" $page "markup" .body) }}</div>
+        </div>
+    </section>
+{{ end }}
+{{ with $home.cards }}
+    <div class="editorial-wrap editorial-cards">
+        {{ range . }}
+            {{ $card := . }}
+            {{ with site.GetPage $card.page }}
+                <section>
+                    <h2{{ with $card.id }} id="{{ . }}"{{ end }}>{{ $card.title }}</h2>
+                    {{ with $card.body }}
+                        {{ partial "render-page-content.html" (dict "page" $page "markup" .) }}
+                    {{ else }}
+                        {{ with .Description }}<p>{{ . }}</p>{{ end }}
+                    {{ end }}
+                    {{ partial "editorial/link.html" (dict "page" . "label" $card.label "fragment" $card.fragment) }}
+                </section>
+            {{ else }}
+                {{ errorf "editorial card page %q was not found in %s" $card.page $page.Path }}
+            {{ end }}
+        {{ end }}
+    </div>
+{{ end }}
+{{ if .Content }}
+    <div class="editorial-page">{{ partial "render-page-content.html" . }}</div>
+{{ end }}
+{{ partial "editorial/recent-posts.html" . }}
+{{ if not $home.hide_team_grid }}
+    {{ with where site.RegularPages ".Params.categories" "intersect" (slice "team") }}
+        <div class="editorial-wrap">{{ partial "team.html" . }}</div>
+    {{ end }}
+{{ end }}

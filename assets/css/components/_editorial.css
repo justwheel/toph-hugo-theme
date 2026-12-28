@@ -1,0 +1,487 @@
+/* Opt-in organization presentation. Brand values come from site config/data. */
+.editorial {
+  --editorial-gutter: clamp(1rem, 5vw, 3rem);
+  --editorial-space: clamp(2.25rem, 5vw, 4.5rem);
+  --focus-ring: var(--editorial-focus, var(--text-link));
+  font-size: 1.125rem;
+  line-height: 1.6;
+}
+
+.editorial-wrap,
+.editorial-page,
+.editorial-nav-bar {
+  width: min(100% - 2 * var(--editorial-gutter), 77.5rem);
+  margin-inline: auto;
+}
+
+.editorial-page {
+  width: min(100% - 2 * var(--editorial-gutter), 70ch);
+  padding-block: var(--editorial-space);
+}
+
+.editorial-page-wide {
+  width: min(100% - 2 * var(--editorial-gutter), 77.5rem);
+}
+
+.editorial main > header .container-fluid {
+  padding-inline: 0;
+  text-align: start !important;
+}
+
+.editorial main h1 {
+  color: var(--text-body);
+  font-size: clamp(2.5rem, 1.8rem + 3vw, 5rem);
+  line-height: 1.08;
+  padding: 0;
+  margin-block: 0 1.25rem;
+}
+
+.editorial main h2 {
+  color: var(--accent-text);
+  font-size: clamp(1.75rem, 1.4rem + 1.5vw, 2.75rem);
+  line-height: 1.2;
+}
+
+.editorial main h2[id] {
+  scroll-margin-block-start: 1rem;
+}
+
+.editorial main :is(p, .editorial-cards, .editorial-preview) a:visited:not(.hanchor) {
+  color: var(--editorial-visited, var(--text-link));
+}
+
+.editorial main a:hover:not(.editorial-action-primary) {
+  text-decoration-thickness: 0.14em;
+}
+
+.editorial-nav {
+  border-block-end: 1px solid var(--border-medium);
+}
+
+.editorial-nav-bar,
+.editorial-menu,
+.editorial-footer-brand,
+.editorial-footer-links ul,
+.editorial-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+}
+
+.editorial-nav-bar {
+  justify-content: space-between;
+  padding-block: 0.75rem;
+  min-block-size: 5rem;
+}
+
+.editorial-brand {
+  font-family: var(--title-font), Georgia, serif;
+  font-size: clamp(1.6rem, 1.3rem + 1vw, 2.25rem);
+  font-weight: var(--title-font-weight, 600);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+.editorial-nav a,
+.editorial-nav button,
+.editorial-nav summary {
+  color: var(--text-body);
+}
+
+.editorial-menu,
+.editorial-menu ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.editorial-menu > li {
+  display: flex;
+  align-items: baseline;
+  min-inline-size: 0;
+  position: relative;
+}
+
+.editorial-menu a,
+.editorial-nav button,
+.editorial-menu summary {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  padding-block: 0.4rem;
+}
+
+.editorial-menu a {
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+.editorial-menu a:hover,
+.editorial-menu [aria-current="page"] {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-underline-offset: 0.36em;
+  text-decoration-thickness: 0.12em;
+}
+
+.editorial-menu summary {
+  cursor: pointer;
+  padding-inline: 0.75rem;
+}
+
+.editorial-menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.editorial-menu summary span {
+  font-size: 1.2rem;
+}
+
+.editorial-menu details[open] summary span {
+  transform: rotate(180deg);
+}
+
+.editorial-menu details ul {
+  padding-inline: 0.75rem;
+}
+
+.editorial-nav button {
+  background: transparent;
+  border: 1px solid var(--text-muted);
+  border-radius: 0.35rem;
+  font: inherit;
+  gap: 0.4rem;
+  padding-inline: 0.75rem;
+}
+
+.editorial-menu[hidden],
+.editorial-nav button[hidden] {
+  display: none;
+}
+
+.editorial-hero,
+.editorial-band,
+.editorial-cards,
+.editorial-recent {
+  padding-block: var(--editorial-space);
+}
+
+.editorial-hero,
+.editorial-band .editorial-wrap,
+.editorial-cards,
+.editorial-posts {
+  display: grid;
+  gap: clamp(1.5rem, 5vw, 3.5rem);
+}
+
+.editorial-hero {
+  align-items: center;
+}
+
+.editorial main .editorial-hero h1 {
+  font-size: clamp(2.75rem, 1.75rem + 4.8vw, 6rem);
+  max-width: 16ch;
+}
+
+.editorial-intro,
+.editorial-section-intro,
+.editorial-page > header + .paragraph {
+  font-size: clamp(1.125rem, 1rem + 0.4vw, 1.35rem);
+  max-width: 65ch;
+  margin-block-end: 1.5rem;
+}
+
+.editorial-actions {
+  align-items: stretch;
+}
+
+.editorial-actions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 700;
+}
+
+main .editorial-action-primary {
+  background: var(--editorial-action-bg, var(--primary));
+  color: var(--editorial-action-text, var(--secondary));
+  border: 1px solid transparent;
+  border-radius: 3rem;
+  padding: 0.55rem 1.25rem;
+  text-decoration: none;
+}
+
+main .editorial-action-primary:hover {
+  color: var(--editorial-action-text, var(--secondary));
+  text-decoration: underline;
+}
+
+.editorial-hero-art {
+  width: 100%;
+  border-radius: 0.375rem;
+}
+
+.editorial-band {
+  background: var(--editorial-surface, var(--bg-toc));
+}
+
+.editorial main .editorial-band h2 {
+  font-family: var(--default-font), sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin: 0.4rem 0 0;
+}
+
+.editorial-band p {
+  font-size: clamp(1.125rem, 1rem + 0.65vw, 1.5rem);
+  max-width: 65ch;
+}
+
+.editorial-band p:last-child {
+  margin-block-end: 0;
+}
+
+.editorial-cards section,
+.editorial-preview {
+  min-width: 0;
+  border-block-start: 1px solid var(--border-medium);
+  padding-block-start: 1.25rem;
+}
+
+.editorial-page .sect1 {
+  margin-block-start: 2.25rem;
+}
+
+.editorial-page .quoteblock,
+.editorial-page blockquote {
+  font-size: 1.18em;
+}
+
+.editorial-page .quoteblock blockquote {
+  font-size: inherit;
+}
+
+.editorial-page-image {
+  width: min(100%, 18rem);
+  margin-block-start: 2rem;
+}
+
+.editorial .team-grid {
+  margin-block-start: 2rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+}
+
+.editorial .team-card {
+  align-items: start;
+  background: transparent;
+  border: 0;
+  border-block-start: 1px solid var(--border-medium);
+  border-radius: 0;
+  box-shadow: none;
+  padding: 1rem 0 0;
+  text-align: start;
+}
+
+.editorial .team-card-photo {
+  filter: none;
+  margin-inline: 0;
+}
+
+.editorial .team-card-name {
+  font-size: clamp(1.4rem, 1.2rem + 1vw, 2rem);
+  margin-block-end: 0.5rem;
+}
+
+.editorial .team-card-name a::after {
+  content: none;
+}
+
+.editorial .team-card-role,
+.editorial .team-card-years {
+  font-size: 1rem;
+  text-transform: none;
+}
+
+.editorial-posts {
+  list-style: none;
+  padding: 0;
+  margin-block: 1.5rem;
+}
+
+.editorial-posts li {
+  min-width: 0;
+}
+
+.editorial .pagination {
+  --bs-pagination-color: var(--text-link);
+  --bs-pagination-bg: var(--background);
+  --bs-pagination-border-color: var(--border-medium);
+  --bs-pagination-hover-color: var(--text-link-hover);
+  --bs-pagination-hover-bg: var(--bg-hover);
+  --bs-pagination-hover-border-color: var(--border-medium);
+  --bs-pagination-focus-color: var(--text-link-hover);
+  --bs-pagination-focus-bg: var(--bg-hover);
+  --bs-pagination-focus-box-shadow: none;
+  --bs-pagination-active-color: var(--editorial-action-text, var(--secondary));
+  --bs-pagination-active-bg: var(--editorial-action-bg, var(--primary));
+  --bs-pagination-active-border-color: var(--bs-pagination-active-bg);
+  --bs-pagination-disabled-color: var(--text-muted);
+  --bs-pagination-disabled-bg: var(--background);
+  --bs-pagination-disabled-border-color: var(--border-medium);
+  flex-wrap: wrap;
+}
+
+.editorial .pagination .page-link:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.editorial-terms li {
+  margin-block-end: 0.5rem;
+  overflow-wrap: anywhere;
+}
+
+.editorial-preview-image {
+  width: 100%;
+  border-radius: 0.375rem;
+  margin-block-end: 1rem;
+}
+
+.editorial-preview-meta {
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+  margin-block-end: 0.4rem;
+}
+
+.editorial-footer {
+  --editorial-footer-ink: var(--editorial-footer-text, var(--secondary));
+  --focus-ring: var(--editorial-footer-ink);
+  overflow: visible;
+  padding-block: 1.75rem;
+  background: var(--editorial-footer-bg, var(--accent-color));
+  color: var(--editorial-footer-ink);
+  overflow-wrap: anywhere;
+}
+
+.editorial-footer a,
+.editorial-footer a:hover,
+.editorial-footer #footer-box a,
+.editorial-footer #footer-box a:hover {
+  color: var(--editorial-footer-ink);
+  text-underline-offset: 0.2em;
+}
+
+.editorial-footer-brand {
+  justify-content: space-between;
+}
+
+.editorial-footer-brand p,
+.editorial-footer-links ul,
+.editorial-footer #footer-box li:not(:last-child) {
+  margin: 0;
+}
+
+.editorial-footer #footer-box {
+  --focus-ring: var(--editorial-footer-ink);
+  background: transparent;
+  color: var(--editorial-footer-ink);
+  font-size: 1rem;
+  padding-block-start: 1rem;
+}
+
+@media (min-width: 42em) {
+  .editorial-cards,
+  .editorial-posts,
+  .editorial .team-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* The disclosure script uses the same breakpoint. */
+@media (min-width: 54em) {
+  .editorial-hero-split {
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  }
+
+  .editorial-band .editorial-wrap {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  }
+
+  .editorial-menu details ul {
+    position: absolute;
+    inset-inline-end: 0;
+    z-index: 10;
+    min-width: 11rem;
+    background: var(--background);
+    border: 1px solid var(--border-medium);
+    border-radius: 0.35rem;
+  }
+}
+
+@media (max-width: 53.99em) {
+  .editorial-menu {
+    display: grid;
+    width: 100%;
+    gap: 0;
+  }
+
+  .editorial-menu > li {
+    flex-wrap: wrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .editorial *,
+  .editorial *::before,
+  .editorial *::after {
+    scroll-behavior: auto !important;
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .editorial :focus-visible {
+    outline-color: Highlight;
+  }
+
+  main .editorial-action-primary {
+    border-color: ButtonText;
+  }
+}
+
+@media print {
+  .editorial-nav,
+  .editorial-actions,
+  .editorial-hero-art {
+    display: none !important;
+  }
+
+  .editorial-hero-split,
+  .editorial-band .editorial-wrap,
+  .editorial-cards,
+  .editorial-posts {
+    display: block;
+  }
+
+  .editorial-wrap,
+  .editorial-page {
+    width: 100%;
+  }
+
+  .editorial-band,
+  .editorial-footer {
+    color: var(--print-ink);
+    background: var(--print-paper);
+    --editorial-footer-ink: var(--print-ink);
+  }
+
+  .editorial main :is(p, .editorial-cards, .editorial-preview) a:visited:not(.hanchor) {
+    color: var(--print-link);
+  }
+}

@@ -1,0 +1,16 @@
+{{- $exclude := site.Params.taxonomy_exclude | default slice -}}
+{{- $terms := slice -}}
+{{- range .page.Pages.ByTitle -}}
+    {{- if and (not .Params.hide_sitemap) (not (in $exclude (.Title | lower))) -}}
+        {{- $terms = $terms | append . -}}
+    {{- end -}}
+{{- end -}}
+{{- if $terms -}}
+    <ul class="editorial-terms">
+        {{ range $terms }}
+            <li><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>
+        {{ end }}
+    </ul>
+{{- else -}}
+    <p>{{ i18n .empty }}</p>
+{{- end -}}

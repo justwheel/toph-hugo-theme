@@ -35,6 +35,9 @@
 
     {{ "<!-- favicon -->" | safeHTML }}
     {{- $favicon := $.Param "favicon" | default "/favicon.ico" }}
+    {{- if and site.Params.layouts.editorial (hasPrefix $favicon "/") (not (hasPrefix $favicon "//")) }}
+        {{- $favicon = relURL (strings.TrimPrefix "/" $favicon) }}
+    {{- end }}
     <link rel="shortcut icon" href="{{ $favicon }}" type="image/x-icon" />
     <link rel="apple-touch-icon" href="{{ $favicon }}" type="image/x-icon">
 
@@ -124,15 +127,14 @@
     {{- $color_secondary_dark := $.Param "colors.dark.secondary" | default $color_secondary -}}
     {{- $color_accent_dark := $.Param "colors.dark.accent" | default $color_accent -}}
     {{- $color_background_dark := $.Param "colors.dark.background" | default "#121212" -}}
-    {{/* -text roles reference var(--primary)/var(--accent-color) so they track the
-         dark brand color at runtime (color-mix is resolved by the browser, not Hugo). */}}
+    {{/* A site may supply lighter text accents without changing its brand surfaces. */}}
     {{- $brand_dark := dict
         "primary" $color_primary_dark
         "secondary" $color_secondary_dark
         "accent-color" $color_accent_dark
         "background" $color_background_dark
-        "primary-text" "color-mix(in srgb, var(--primary) 60%, white)"
-        "accent-text" "color-mix(in srgb, var(--accent-color) 60%, white)"
+        "primary-text" ($.Param "colors.dark.primary_text" | default "color-mix(in srgb, var(--primary) 60%, white)")
+        "accent-text" ($.Param "colors.dark.accent_text" | default "color-mix(in srgb, var(--accent-color) 60%, white)")
     -}}
     {{- $neutral_dark := dict -}}
     {{- range $group, $entries := hugo.Data.style -}}

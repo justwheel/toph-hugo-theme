@@ -10,6 +10,39 @@ body {
   font-size: 1.0625rem;
 }
 
+.skip-link {
+  position: fixed;
+  inset-block-start: 1rem;
+  inset-inline-start: 1rem;
+  z-index: 1100;
+  padding: 0.5rem 1rem;
+  background: var(--background);
+  color: var(--text-body);
+}
+
+.skip-link:not(:focus) {
+  clip-path: inset(50%);
+}
+
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible {
+  outline: 3px solid var(--focus-ring, currentColor);
+  outline-offset: 4px;
+}
+
+.navbar {
+  --focus-ring: var(--nav-text, var(--secondary));
+}
+
+.navbar .dropdown-menu {
+  --focus-ring: var(--nav-dropdown-text);
+}
+
+footer #footer-box {
+  --focus-ring: var(--secondary);
+}
+
 h1 {
   font-family: var(--title-font), serif;
   font-weight: var(--title-font-weight, inherit);
@@ -43,7 +76,8 @@ h2:hover .hanchor,
 h3:hover .hanchor,
 h4:hover .hanchor,
 h5:hover .hanchor,
-h6:hover .hanchor {
+h6:hover .hanchor,
+.hanchor:focus-visible {
   opacity: 1;
 }
 

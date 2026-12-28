@@ -38,3 +38,6 @@
 /* Homepage & blog */
 @import './blog/_recent-posts.css';
 @import './blog/_blog-archive.css';
+
+/* Opt-in editorial presentation */
+@import './components/_editorial.css';

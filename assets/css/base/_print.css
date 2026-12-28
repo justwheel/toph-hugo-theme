@@ -93,7 +93,8 @@
   }
 
   /* Remove the fixed navbar entirely */
-  .navbar {
+  .navbar,
+  .skip-link {
     display: none !important;
   }
 

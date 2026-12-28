@@ -5,22 +5,21 @@
     Asciidoctor bypasses those hooks, so its rendered HTML needs equivalent
     heading anchors, keyboard-scrollable code blocks, and baseURL-subpath link
     handling here.
+    Pass a Page for the full body, or {page, markup} for a block whose
+    front-matter value uses the same markup format as the page.
 */ -}}
 
 {{- $page := . -}}
-
-
-{{/* Keep Markdown's normal render-hook output unchanged. */}}
-
-{{- if not (and $page.File (eq $page.File.Ext "adoc")) -}}
-    {{- $page.Content -}}
-
-
-{{/* Post-process Asciidoctor's generated HTML. */}}
-
+{{- $content := "" -}}
+{{- if reflect.IsMap . -}}
+    {{- $page = .page -}}
+    {{- $content = $page.RenderString (dict "display" "block") .markup -}}
 {{- else -}}
-    {{- $content := $page.Content -}}
+    {{- $content = $page.Content -}}
+{{- end -}}
 
+{{/* Markdown already receives the equivalent processing from its render hooks. */}}
+{{- if and $page.File (eq $page.File.Ext "adoc") -}}
 
     {{/* --- Match Markdown's clickable heading anchors --- */}}
 
@@ -40,19 +39,16 @@
     {{- $subpath := strings.TrimSuffix "/" (urls.Parse site.BaseURL).Path -}}
 
     {{- if $subpath -}}
-        {{/*
-            Match only href values beginning with one slash. This excludes
-            protocol-relative URLs (//host), fragments, and relative links.
-            Go's RE2 engine does not support lookaround assertions.
-        */}}
-        {{- $content = $content | replaceRE
-            `href="(/[^/" ][^"]*|/)"`
-            (printf `href="%s$1"` $subpath)
-        -}}
+        {{/* Keep links already prefixed by Hugo shortcodes such as relref. */}}
+        {{- range findRESubmatch `(\shref=")(/[^/" ][^"]*|/)(")` $content -}}
+            {{- $href := index . 2 -}}
+            {{- $path := replaceRE `[?#].*$` "" $href -}}
+            {{- if not (or (eq $path $subpath) (hasPrefix $path (printf "%s/" $subpath))) -}}
+                {{- $content = replace $content (index . 0) (printf `%s%s%s"` (index . 1) $subpath $href) -}}
+            {{- end -}}
+        {{- end -}}
     {{- end -}}
 
-
-    {{/* .Content has already been rendered by Asciidoctor as HTML. */}}
-
-    {{- $content | safeHTML -}}
 {{- end -}}
+{{/* The renderer has already produced HTML; replaceRE returns a plain string. */}}
+{{- $content | safeHTML -}}

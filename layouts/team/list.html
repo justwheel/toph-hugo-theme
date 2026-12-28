@@ -10,7 +10,12 @@
     as projects.
 */}}
 {{ define "main" }}
+{{- $editorial := site.Params.layouts.editorial -}}
+{{ if $editorial }}
+<div class="editorial-section-intro">{{ partial "render-page-content.html" . }}</div>
+{{ else }}
 {{- partial "render-page-content.html" . }}
+{{ end }}
 
 {{- $members := where .RegularPages ".Params.categories" "intersect" (slice "team") -}}
 
@@ -20,14 +25,18 @@
     <article class="team-card">
         {{ partial "team-card-photo.html" . }}
         <div class="team-card-body">
-            <h3 class="team-card-name">
+            <h2 class="team-card-name">
                 <a href="{{ .Params.link | default .Permalink }}">{{ .Title }}</a>
-            </h3>
+            </h2>
             {{ with .Params.role }}<p class="team-card-role">{{ . }}</p>{{ end }}
             {{ with .Params.years }}<p class="team-card-years">{{ . }}</p>{{ end }}
+            {{ if $editorial }}
+                {{ partial "render-page-content.html" . }}
+            {{ else }}
             <p class="team-card-excerpt">
                 {{- .Plain | htmlUnescape | truncate 250 -}}
             </p>
+            {{ end }}
         </div>
     </article>
     {{ end }}

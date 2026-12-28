@@ -72,6 +72,56 @@ git submodule update --remote --rebase
 
 ## Feature notes
 
+### Editorial layout
+
+Set `params.layouts.editorial: true` to opt into editorial navigation, page widths, team and blog lists, simple category and tag indexes, and the branded footer.
+The default layout remains available without this setting.
+Use `menu.nav` entries with `pageRef` for internal navigation, and use `parent` to group secondary links beneath a top-level link.
+The mobile menu and its nested links remain available without JavaScript.
+
+Set `layout: biography` on the homepage and add `editorial_home` to use the split hero and optional homepage sections.
+The hero headline uses `params.biography.tagline`, falling back to the homepage title.
+
+```yaml
+layout: biography
+editorial_home:
+  intro: A short introduction to the project.
+  actions:
+    - label: Meet the project
+      page: /about
+  artwork:
+    src: pages/hero.svg
+    width: 600
+    height: 500
+  band:
+    id: our-name
+    title: Our name
+    body: A short explanation of the project's name.
+  cards:
+    - title: How we started
+      page: /about
+      fragment: founding-story
+      label: Read the founding story
+  recent_posts: 3
+  hide_team_grid: true
+```
+
+Action and card `page` values resolve against the current language site.
+The first action gets the primary style, and optional `fragment` values target headings or other element IDs.
+The band and card `body` fields use the homepage's Markdown or AsciiDoc format.
+A card without a body uses the linked page's description, when available.
+The full homepage body follows the cards.
+Recent writing appears only when eligible blog posts exist; set `recent_posts: 0` to omit it.
+The team grid appears by default when team profiles exist.
+
+For hero artwork and optional `editorial_image` at the end of an interior page, set `src` to a path under `assets/`.
+Add `alt` for informative images and leave it empty for decorative artwork.
+Supply `width` and `height` for SVGs so the browser can reserve space before they load.
+
+In `data/style.yaml`, use the `editorial.light` and `editorial.dark` groups to override `surface`, `focus`, `visited`, `action-bg`, `action-text`, `footer-bg`, and `footer-text`.
+The footer text color doubles as its keyboard focus outline; check contrast against the footer background in both modes.
+Use `params.colors.dark.primary_text` and `params.colors.dark.accent_text` if dark mode needs lighter foreground colors than the brand surfaces.
+
 ### Project profiles
 
 Toph includes a project profile feature.
