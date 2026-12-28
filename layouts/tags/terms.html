@@ -13,7 +13,7 @@
 
     Scaling logic:
       Font size ranges from 0.75rem (1 post) to 2.80rem (most-used tag).
-      Opacity ranges from 0.55 (1 post) to 1.0 (most-used tag).
+      Opacity ranges from 0.85 (least-used tag) to 1.0 (most-used tag).
       Both use linear interpolation: value = min + (ratio * (max - min))
       where ratio = (count - minCount) / (maxCount - minCount).
 
@@ -83,7 +83,7 @@
     {{- $count := .Pages | len -}}
     {{/*
         Linear interpolation for font size (0.75rem to 2.80rem) and
-        opacity (0.55 to 1.0). When all tags have the same count,
+        opacity (0.85 to 1.0). When all tags have the same count,
         $range is 0, so we default ratio to 0 to avoid division by zero.
     */}}
     {{- $ratio := 0.0 -}}
@@ -91,7 +91,7 @@
         {{- $ratio = div (sub (float $count) (float $minCount)) (float $range) -}}
     {{- end -}}
     {{- $fontSize := add 0.75 (mul $ratio 2.05) -}}
-    {{- $opacity := add 0.55 (mul $ratio 0.45) -}}
+    {{- $opacity := add 0.85 (mul $ratio 0.15) -}}
     <a class="tag-cloud-item"
        href="{{ .Permalink }}"
        role="listitem"
