@@ -6,6 +6,7 @@
 
 - footer:
     find_this_site: source code
+    meet_team: Meet the team
 
 - forms:
     choose: "Choose…"
@@ -43,12 +44,19 @@
     rounded_profile_image: Picture of
 
 - misc:
+    no_categories: No categories yet.
+    no_tags: No tags yet.
     logo: "{{ .Title }} logo"
     next: Next
     page_navigation: Page navigation
     previous: Previous
 
 - nav:
+    dark_mode: Dark mode
+    menu: Menu
+    more: More in {{ . }}
+    primary: Main navigation
+    skip_content: Skip to content
     social: social
     toggle_theme: Toggle theme
     translations: Translations

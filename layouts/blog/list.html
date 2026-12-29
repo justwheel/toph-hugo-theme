@@ -25,7 +25,11 @@
       truncate              — trims a string to N characters + "…"
 */}}
 {{ define "main" }}
+{{ if site.Params.layouts.editorial }}
+<div class="editorial-section-intro">{{ partial "render-page-content.html" . }}</div>
+{{ else }}
 {{- partial "render-page-content.html" . }}
+{{ end }}
 
 {{/*
     Filter visible posts using where. Posts with hide_sitemap: true
@@ -33,7 +37,14 @@
 */}}
 {{- $posts := where .Pages.ByDate.Reverse "Params.hide_sitemap" "ne" true -}}
 
-{{ if $posts }}
+{{ if and site.Params.layouts.editorial $posts }}
+    <ul class="editorial-posts">
+        {{ range (.Paginate $posts).Pages }}
+            <li>{{ partial "editorial/article-preview.html" (dict "page" .) }}</li>
+        {{ end }}
+    </ul>
+    {{ partial "pagination.html" . }}
+{{ else if $posts }}
 {{- $firstYear := true -}}
 
 <div class="accordion blog-archive" id="blog-archive">
@@ -128,7 +139,7 @@
 {{- end -}}
 </div>
 
-{{ else }}
+{{ else if not site.Params.layouts.editorial }}
 <p class="text-muted">No posts found.</p>
 {{ end }}
 {{ end }}

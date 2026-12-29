@@ -2,11 +2,26 @@
 {{- $color_mode := site.Params.color_mode | default "auto" -}}
 <html lang="{{ .Page.Language | default "en" }}"{{ if site.Language.Direction }} dir="{{ site.Language.Direction }}"{{ end }}{{ if ne $color_mode "auto" }} data-bs-theme="{{ $color_mode }}"{{ end }}>
     {{- partial "head.html" . -}}
-    <body>
-        {{- partial "nav.html" . -}}
-        {{- partial "header.html" . -}}
-        <main class="container" aria-label="Content">
+    <body{{ if site.Params.layouts.editorial }} class="editorial"{{ end }}>
+        <a class="skip-link" href="#main-content">{{ i18n "nav.skip_content" }}</a>
+        {{- if site.Params.layouts.editorial -}}
+            {{- partial "editorial/nav.html" . -}}
+        {{- else -}}
+            {{- partial "nav.html" . -}}
+            {{- partial "header.html" . -}}
+        {{- end -}}
+        {{- $split := and site.Params.layouts.editorial (eq .Layout "biography") .Params.editorial_home -}}
+        {{- $wide := or (eq .Kind "taxonomy") (eq .Kind "term") (and .IsSection (in (slice "blog" "team") .Section)) -}}
+        <main id="main-content" tabindex="-1"{{ if not site.Params.layouts.editorial }} class="container"{{ else if not $split }} class="editorial-page{{ if $wide }} editorial-page-wide{{ end }}"{{ end }}>
+            {{- if and site.Params.layouts.editorial (not $split) -}}
+                {{- partial "header.html" . -}}
+            {{- end -}}
             {{- block "main" . }}{{- end }}
+            {{- if site.Params.layouts.editorial -}}
+                {{- with .Params.editorial_image -}}
+                    {{- partial "editorial/image.html" (merge . (dict "class" "editorial-page-image" "max_width" 480)) -}}
+                {{- end -}}
+            {{- end -}}
         </main>
         {{- partial "footer.html" . -}}
     </body>

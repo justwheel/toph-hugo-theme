@@ -34,6 +34,9 @@
 {{ define "main" }}
 {{- partial "render-page-content.html" . }}
 
+{{ if site.Params.layouts.editorial }}
+    {{ partial "editorial/terms.html" (dict "page" . "empty" "misc.no_categories") }}
+{{ else }}
 {{/*
     Load the exclusion list from site config (e.g., ["footer", "projects"]).
     These are structural categories used by the theme for layout, not blog content.
@@ -147,4 +150,5 @@
     {{- end }}
 {{ end }}
 </div>
+{{ end }}
 {{ end }}

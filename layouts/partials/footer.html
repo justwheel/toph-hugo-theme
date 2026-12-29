@@ -1,4 +1,14 @@
-<footer class="text-center">
+{{- $editorial := site.Params.layouts.editorial -}}
+<footer class="{{ if $editorial }}editorial-footer{{ else }}text-center{{ end }}">
+    {{ if $editorial }}
+    <div class="editorial-wrap editorial-footer-brand">
+        <a class="editorial-brand" href="{{ site.Home.RelPermalink }}">{{ site.Title }}</a>
+        {{ with site.Params.biography.tagline }}<p>{{ . }}</p>{{ end }}
+        {{ with site.GetPage "/team" }}
+            <a href="{{ .RelPermalink }}">{{ i18n "footer.meet_team" }}</a>
+        {{ end }}
+    </div>
+    {{ end }}
     {{ if site.GetPage "/footer" }}
     <div class="container-fluid">
         {{ range where site.RegularPages ".Params.categories" "intersect" (slice "footer") }}
@@ -6,12 +16,24 @@
         {{ end }}
     </div>
     {{ end }}
-    <div class="container-fluid rounded m-2" id="footer-box">
+    <div class="{{ if $editorial }}editorial-wrap editorial-footer-links{{ else }}container-fluid rounded m-2{{ end }}" id="footer-box">
         <ul class="list-unstyled">
             {{ with site.Params.legal.license }}
             <li>{{ site.Title }} &copy; <a href="{{ .url }}" title="{{ .title }}" target="_blank">{{ .name }}</a>. {{ site.Params.biography.first_online }}-{{ now.Format "2006" }}.</li>
             {{ end }}
-            <li><a href="{{ site.Params.git_repo }}" title="{{ site.Params.git_repo }}">{{ i18n "footer.find_this_site" | safeHTML }}</a></li>
+            {{ if $editorial }}
+                {{ range $key, $value := site.Params.social }}
+                    {{ with index hugo.Data.social $key }}
+                        <li><a href="{{ printf .url $value }}">{{ .name }}</a></li>
+                    {{ end }}
+                {{ end }}
+                {{ with site.Home.OutputFormats.Get "RSS" }}
+                    <li><a href="{{ .RelPermalink }}">{{ .Name }}</a></li>
+                {{ end }}
+            {{ end }}
+            {{ with site.Params.git_repo }}
+                <li><a href="{{ . }}" title="{{ . }}">{{ i18n "footer.find_this_site" | safeHTML }}</a></li>
+            {{ end }}
         </ul>
     </div>
 

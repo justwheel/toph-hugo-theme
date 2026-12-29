@@ -5,6 +5,7 @@
     header: "Página no encontrada"
 
 - footer:
+    meet_team: Conoce al equipo
     find_this_site: código fuente
 
 - forms:
@@ -43,12 +44,19 @@
     rounded_profile_image: Imagen de
 
 - misc:
+    no_categories: Aún no hay categorías.
+    no_tags: Aún no hay etiquetas.
     logo: "Logotipo de {{ .Title }}"
     next: Próximo
     page_navigation: Navegación de páginas
     previous: Anterior
 
 - nav:
+    dark_mode: Modo oscuro
+    menu: Menú
+    more: Más en {{ . }}
+    primary: Navegación principal
+    skip_content: Ir al contenido
     social: redes sociales
     toggle_theme: alternar modo oscuro
     translations: idiomas

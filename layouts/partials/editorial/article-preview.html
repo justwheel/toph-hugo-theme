@@ -1,0 +1,26 @@
+{{- $page := .page -}}
+<article class="editorial-preview">
+    {{ with $page.Params.images }}
+        {{ $src := index . 0 }}
+        {{ $asset := or ($page.Resources.GetMatch $src) (resources.Get (strings.TrimPrefix "/" $src)) }}
+        {{ if and $asset (reflect.IsImageResourceProcessable $asset) }}
+            {{ $cover := $asset.Resize (printf "%dx webp" (int (math.Min 760 $asset.Width))) }}
+            <img class="editorial-preview-image" src="{{ $cover.RelPermalink }}" alt=""
+                 width="{{ $cover.Width }}" height="{{ $cover.Height }}" loading="lazy">
+        {{ else }}
+            <img class="editorial-preview-image" src="{{ partial "resolve-image-path.html" (dict "src" $src "file" $page.File "absolute" true) }}" alt="" loading="lazy">
+        {{ end }}
+    {{ end }}
+    <p class="editorial-preview-meta">
+        <time datetime="{{ $page.Date.Format "2006-01-02" }}">{{ $page.Date.Format (site.Params.date_format | default "2006 January 02") }}</time>
+        {{ range $page.GetTerms "categories" }}
+            <span aria-hidden="true"> · </span><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>
+        {{ end }}
+    </p>
+    {{ if .nested }}
+        <h3><a href="{{ $page.RelPermalink }}">{{ $page.LinkTitle | htmlUnescape }}</a></h3>
+    {{ else }}
+        <h2><a href="{{ $page.RelPermalink }}">{{ $page.LinkTitle | htmlUnescape }}</a></h2>
+    {{ end }}
+    {{ with $page.Description | default ($page.Plain | htmlUnescape | truncate 250) }}<p>{{ . }}</p>{{ end }}
+</article>

@@ -1,0 +1,15 @@
+{{- $image := resources.Get (strings.TrimPrefix "/" .src) -}}
+{{- if not $image -}}
+    {{- errorf "editorial image %q was not found in assets" .src -}}
+{{- else if reflect.IsImageResourceProcessable $image -}}
+    {{- $width := math.Min .max_width $image.Width -}}
+    {{- $large := $image.Resize (printf "%dx webp" (int $width)) -}}
+    {{- $small := $image.Resize (printf "%dx webp" (int (math.Min $width 400))) -}}
+    <img class="{{ .class }}" src="{{ $large.RelPermalink }}" alt="{{ .alt | default "" }}"
+         width="{{ $large.Width }}" height="{{ $large.Height }}"
+         {{ if lt $small.Width $large.Width }}srcset="{{ $small.RelPermalink }} {{ $small.Width }}w, {{ $large.RelPermalink }} {{ $large.Width }}w"
+         sizes="(min-width: 54em) 40vw, 90vw"{{ end }}{{ with .loading }} loading="{{ . }}"{{ end }}>
+{{- else -}}
+    <img class="{{ .class }}" src="{{ $image.RelPermalink }}" alt="{{ .alt | default "" }}"
+         {{ with .width }}width="{{ . }}"{{ end }}{{ with .height }} height="{{ . }}"{{ end }}{{ with .loading }} loading="{{ . }}"{{ end }}>
+{{- end -}}

@@ -27,6 +27,9 @@
 {{ define "main" }}
 {{- partial "render-page-content.html" . }}
 
+{{ if site.Params.layouts.editorial }}
+    {{ partial "editorial/terms.html" (dict "page" . "empty" "misc.no_tags") }}
+{{ else }}
 {{- $exclude := site.Params.taxonomy_exclude | default slice -}}
 
 {{/*
@@ -151,5 +154,6 @@
 
 {{ else }}
 <p class="text-muted">No tags found.</p>
+{{ end }}
 {{ end }}
 {{ end }}

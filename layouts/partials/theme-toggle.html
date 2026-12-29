@@ -1,0 +1,6 @@
+{{/* Hidden until the script enables the control; CSS handles the no-JS mode. */}}
+{{- $editorial := eq . "editorial-theme-toggle" -}}
+<button id="theme-toggle" class="{{ . }}" type="button" hidden aria-pressed="false"{{ if not $editorial }} aria-label="{{ i18n "nav.toggle_theme" }}"{{ end }}>
+    <i class="bi bi-moon-stars-fill" aria-hidden="true"></i>
+    {{ if $editorial }}{{ i18n "nav.dark_mode" }}{{ end }}
+</button>

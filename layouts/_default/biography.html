@@ -4,17 +4,21 @@
     by declaring `layout: biography` in front matter.
 */}}
 {{ define "main" }}
-  {{ partial "hero.html" . }}
-  {{ if .Param "hire_me" }}
-    {{ partial "for-hire.html" . }}
-  {{ end }}
-  {{ partial "render-page-content.html" . }}
-  {{ partial "recent-posts.html" . }}
-  {{ with where site.RegularPages ".Params.categories" "intersect" (slice "projects") }}
-    {{ partial "projects-carousel.html" . }}
-    {{ partial "projects.html" . }}
-  {{ end }}
-  {{ with where site.RegularPages ".Params.categories" "intersect" (slice "team") }}
-    {{ partial "team.html" . }}
+  {{ if and site.Params.layouts.editorial .Params.editorial_home }}
+    {{ partial "editorial/home.html" . }}
+  {{ else }}
+    {{ partial "hero.html" . }}
+    {{ if .Param "hire_me" }}
+      {{ partial "for-hire.html" . }}
+    {{ end }}
+    {{ partial "render-page-content.html" . }}
+    {{ partial "recent-posts.html" . }}
+    {{ with where site.RegularPages ".Params.categories" "intersect" (slice "projects") }}
+      {{ partial "projects-carousel.html" . }}
+      {{ partial "projects.html" . }}
+    {{ end }}
+    {{ with where site.RegularPages ".Params.categories" "intersect" (slice "team") }}
+      {{ partial "team.html" . }}
+    {{ end }}
   {{ end }}
 {{ end }}

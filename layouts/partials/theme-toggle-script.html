@@ -1,0 +1,23 @@
+<script>
+(() => {
+    const button = document.getElementById('theme-toggle');
+    const root = document.documentElement;
+    const icon = button.querySelector('i');
+    const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const isDark = () => (root.dataset.bsTheme || (systemDark.matches ? 'dark' : 'light')) === 'dark';
+
+    function syncState() {
+        icon.className = isDark() ? 'bi bi-sun-fill' : 'bi bi-moon-stars-fill';
+        button.setAttribute('aria-pressed', String(isDark()));
+    }
+
+    syncState();
+    button.hidden = false;
+    button.addEventListener('click', () => {
+        const next = isDark() ? 'light' : 'dark';
+        root.dataset.bsTheme = next;
+        syncState();
+        try { localStorage.setItem('theme', next); } catch (error) {}
+    });
+})();
+</script>

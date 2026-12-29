@@ -1,0 +1,91 @@
+{{- $page := . -}}
+{{- $auto := eq (site.Params.color_mode | default "auto") "auto" -}}
+<nav class="editorial-nav" aria-label="{{ i18n "nav.primary" }}">
+    <div class="editorial-wrap editorial-nav-bar">
+        <a class="editorial-brand" href="{{ site.Home.RelPermalink }}">{{ site.Title }}</a>
+        <button id="editorial-menu-toggle" type="button" hidden aria-controls="editorial-menu" aria-expanded="false">
+            {{ i18n "nav.menu" }}
+        </button>
+        <ul id="editorial-menu" class="editorial-menu">
+            {{ range site.Menus.nav }}
+                {{ $entry := . }}
+                <li>
+                    <a href="{{ .URL }}"{{ if $page.IsMenuCurrent "nav" . }} aria-current="page"{{ end }}>{{ .Name }}</a>
+                    {{ with .Children }}
+                        <details>
+                            <summary aria-label="{{ i18n "nav.more" $entry.Name }}"><span aria-hidden="true">▾</span></summary>
+                            <ul>
+                                {{ range . }}
+                                    <li><a href="{{ .URL }}"{{ if $page.IsMenuCurrent "nav" . }} aria-current="page"{{ end }}>{{ .Name }}</a></li>
+                                {{ end }}
+                            </ul>
+                        </details>
+                    {{ end }}
+                </li>
+            {{ end }}
+            {{ if .IsTranslated }}
+                <li>
+                    <details>
+                        <summary>{{ i18n "nav.translations" }}</summary>
+                        <ul>
+                            {{ range .AllTranslations }}
+                                <li><a href="{{ .RelPermalink }}" lang="{{ .Lang }}" hreflang="{{ .Lang }}"{{ if eq .Lang $page.Lang }} aria-current="page"{{ end }}>{{ .Language.Label }}</a></li>
+                            {{ end }}
+                        </ul>
+                    </details>
+                </li>
+            {{ end }}
+            {{ if $auto }}
+                <li>{{ partial "theme-toggle.html" "editorial-theme-toggle" }}</li>
+            {{ end }}
+        </ul>
+    </div>
+</nav>
+<script>
+(() => {
+    const toggle = document.getElementById('editorial-menu-toggle');
+    const menu = document.getElementById('editorial-menu');
+    const narrow = window.matchMedia('(max-width: 53.99em)');
+
+    function closeDisclosures() {
+        for (const disclosure of menu.querySelectorAll('details[open]')) {
+            disclosure.open = false;
+        }
+    }
+
+    function setMenu(open) {
+        menu.hidden = !open;
+        toggle.setAttribute('aria-expanded', String(open));
+        if (!open) closeDisclosures();
+    }
+
+    function syncLayout() {
+        const hadFocus = menu.contains(document.activeElement);
+        if (narrow.matches) {
+            toggle.hidden = false;
+            if (hadFocus) toggle.focus();
+            setMenu(false);
+        } else {
+            setMenu(true);
+            if (document.activeElement === toggle) toggle.previousElementSibling.focus();
+            toggle.hidden = true;
+        }
+    }
+
+    toggle.addEventListener('click', () => setMenu(menu.hidden));
+    menu.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape') return;
+        const disclosure = event.target.closest('details[open]');
+        if (disclosure) {
+            disclosure.open = false;
+            disclosure.querySelector('summary').focus();
+        } else if (narrow.matches) {
+            toggle.focus();
+            setMenu(false);
+        }
+    });
+    narrow.addEventListener('change', syncLayout);
+    syncLayout();
+})();
+</script>
+{{ if $auto }}{{ partial "theme-toggle-script.html" . }}{{ end }}

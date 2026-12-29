@@ -5,6 +5,7 @@
     header: الصفحة غير موجودة
 
 - footer:
+    meet_team: تعرّف على الفريق
     find_this_site: الكود المصدري
 
 - forms:
@@ -20,10 +21,17 @@
     photo: صورة
 
 - misc:
+    no_categories: لا توجد تصنيفات بعد.
+    no_tags: لا توجد وسوم بعد.
     logo: "شعار {{ .Title }}"
     page_navigation: التنقل بين الصفحات
 
 - nav:
+    dark_mode: الوضع الداكن
+    menu: القائمة
+    more: المزيد في {{ . }}
+    primary: التنقل الرئيسي
+    skip_content: تخطَّ إلى المحتوى
     social: تواصل
     toggle_theme: تبديل الوضع الداكن
     translations: لغات

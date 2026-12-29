@@ -9,17 +9,20 @@
       - Asset path (pages/team/name.jpg) — Hugo-processed (resize + WebP)
 */}}
 {{- $page := . -}}
+{{- $alt := cond (not site.Params.layouts.editorial) $page.Title "" -}}
 {{ with .Params.photo }}
   {{ if or (hasPrefix . "/") (findRE "^(https?:)?//" .) }}
-    <img class="team-card-photo" src="{{ . }}"
-         alt="{{ $page.Title }}"{{ with $page.Params.title_text }} title="{{ . }}"{{ end }}
+    <img class="team-card-photo" src="{{ partial "resolve-image-path.html" (dict "src" . "absolute" true) }}"
+         alt="{{ $alt }}"{{ with $page.Params.title_text }} title="{{ . }}"{{ end }}
          loading="lazy">
   {{ else }}
     {{ with resources.Get . }}
-      {{ $processed := .Fill "240x240 webp" }}
-      <img class="team-card-photo" src="{{ $processed.RelPermalink }}"
-           width="{{ $processed.Width }}" height="{{ $processed.Height }}"
-           alt="{{ $page.Title }}"{{ with $page.Params.title_text }} title="{{ . }}"{{ end }}
+      {{ $photo := . }}
+      {{ $processed := reflect.IsImageResourceProcessable . }}
+      {{ if $processed }}{{ $photo = .Fill "240x240 webp Smart" }}{{ end }}
+      <img class="team-card-photo" src="{{ $photo.RelPermalink }}"
+           {{ if $processed }}width="{{ $photo.Width }}" height="{{ $photo.Height }}"{{ end }}
+           alt="{{ $alt }}"{{ with $page.Params.title_text }} title="{{ . }}"{{ end }}
            loading="lazy">
     {{ end }}
   {{ end }}

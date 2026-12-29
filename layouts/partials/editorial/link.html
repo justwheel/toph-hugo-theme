@@ -1,0 +1,3 @@
+{{- $url := .page.RelPermalink -}}
+{{- with .fragment }}{{ $url = printf "%s#%s" $url . }}{{ end -}}
+<a href="{{ $url }}"{{ with .class }} class="{{ . }}"{{ end }}>{{ .label }}</a>

@@ -5,6 +5,7 @@
     header: पृष्ठ नहीं मिला
 
 - footer:
+    meet_team: टीम से मिलें
     find_this_site: स्रोत कोड
 
 - forms:
@@ -20,10 +21,17 @@
     photo: फ़ोटो
 
 - misc:
+    no_categories: अभी कोई श्रेणी नहीं है।
+    no_tags: अभी कोई टैग नहीं है।
     logo: "{{ .Title }} का लोगो"
     page_navigation: पृष्ठ नेविगेशन
 
 - nav:
+    dark_mode: डार्क मोड
+    menu: मेनू
+    more: "{{ . }} में और देखें"
+    primary: मुख्य नेविगेशन
+    skip_content: सीधे सामग्री पर जाएँ
     social: सोशल मीडिया
     toggle_theme: डार्क मोड टॉगल करें
     translations: भाषाएँ

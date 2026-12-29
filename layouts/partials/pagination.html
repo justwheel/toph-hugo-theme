@@ -40,7 +40,7 @@
         {{/* Numbered page links */}}
         {{ range .Paginator.Pagers }}
         <li class="page-item{{ if eq . $.Paginator }}  active{{ end }}">
-            <a class="page-link" href="{{ .URL }}">
+            <a class="page-link" href="{{ .URL }}"{{ if eq . $.Paginator }} aria-current="page"{{ end }}>
                 {{ .PageNumber }}
             </a>
         </li>
