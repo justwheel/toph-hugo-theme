@@ -1,0 +1,13 @@
+{{- /*
+    Prefix a root-relative URL with the site's deployment path exactly once.
+    Preserve the original query and fragment, and leave other URL forms alone.
+*/ -}}
+{{- $url := . -}}
+{{- $prefix := strings.TrimSuffix "/" (urls.Parse site.BaseURL).Path -}}
+{{- if and $prefix (hasPrefix $url "/") (not (hasPrefix $url "//")) -}}
+    {{- $path := replaceRE `[?#].*$` "" $url -}}
+    {{- if not (or (eq $path $prefix) (hasPrefix $path (printf "%s/" $prefix))) -}}
+        {{- $url = printf "%s%s" $prefix $url -}}
+    {{- end -}}
+{{- end -}}
+{{- return $url -}}

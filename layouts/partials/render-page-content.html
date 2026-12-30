@@ -37,18 +37,12 @@
 
     {{/* --- Rebase root-relative links for subpath deployments --- */}}
 
-    {{- $subpath := strings.TrimSuffix "/" (urls.Parse site.BaseURL).Path -}}
-
-    {{- if $subpath -}}
-        {{/*
-            Match only href values beginning with one slash. This excludes
-            protocol-relative URLs (//host), fragments, and relative links.
-            Go's RE2 engine does not support lookaround assertions.
-        */}}
-        {{- $content = $content | replaceRE
-            `href="(/[^/" ][^"]*|/)"`
-            (printf `href="%s$1"` $subpath)
-        -}}
+    {{- range findRESubmatch `(\shref=")(/[^/" ][^"]*|/)(")` $content -}}
+        {{- $href := index . 2 -}}
+        {{- $resolved := partial "resolve-site-url.html" $href -}}
+        {{- if ne $resolved $href -}}
+            {{- $content = replace $content (index . 0) (printf `%s%s"` (index . 1) $resolved) -}}
+        {{- end -}}
     {{- end -}}
 
 

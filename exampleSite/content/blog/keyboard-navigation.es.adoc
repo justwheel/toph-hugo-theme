@@ -26,3 +26,9 @@ En las listas paginadas, el enlace numerado de la página actual indica su estad
 Si una página no existe, la página de error muestra un único encabezado y un enlace para volver al inicio en el idioma activo del sitio.
 
 Prueba a seguir el enlace a la link:{{< relref "/team" >}}[página del equipo] con el teclado.
+
+== Consulta los créditos de las fotos del equipo
+
+Las tarjetas del equipo muestran ahora los créditos debajo de las imágenes, sin necesidad de pasar el puntero por encima.
+El nombre junto a la foto identifica a la persona, por lo que los lectores de pantalla pueden omitir el retrato decorativo.
+Si mantienes un sitio con Toph, indica el crédito en el campo `title_text` de la página del miembro del equipo.

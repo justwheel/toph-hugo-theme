@@ -26,3 +26,9 @@ On paginated lists, the numbered link for the current page exposes its current s
 If a page is missing, the error page has one heading and a link back to the homepage in the site's active language.
 
 Try following the [link to the team page]({{< relref "/team" >}}) with the keyboard.
+
+## Read team photo credits
+
+Team cards now show photo credits below the images, where you can read them without hovering.
+The adjacent name identifies the person, so screen readers can skip the decorative portrait.
+If you maintain a Toph site, use `title_text` on the team member's page to supply the credit.
