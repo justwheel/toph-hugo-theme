@@ -49,6 +49,7 @@
     previous: Anterior
 
 - nav:
+    skip_content: Ir al contenido
     social: redes sociales
     toggle_theme: alternar modo oscuro
     translations: idiomas

@@ -15,12 +15,56 @@ h1 {
   font-weight: var(--title-font-weight, inherit);
 }
 
+.skip-link {
+  position: fixed;
+  inset-block-start: 1rem;
+  inset-inline-start: 1rem;
+  z-index: 1100;
+  max-inline-size: calc(100% - 2rem);
+  padding: 0.5rem 1rem;
+  background: var(--background);
+  color: var(--text-body);
+}
+
+.skip-link:not(:focus) {
+  clip-path: inset(50%);
+}
+
+:is(a, button, summary):focus-visible,
+.btn:focus-visible,
+.navbar-toggler:focus-visible,
+.pagination .page-link:focus-visible {
+  outline: 3px solid var(--focus-ring, currentColor);
+  outline-offset: 4px;
+}
+
+.pagination {
+  flex-wrap: wrap;
+  row-gap: 0.5rem;
+}
+
+.pagination .page-link:focus-visible {
+  --focus-ring: var(--text-body);
+}
+
+.navbar {
+  --focus-ring: var(--nav-text, var(--secondary));
+}
+
+.navbar .dropdown-menu {
+  --focus-ring: var(--nav-dropdown-text, var(--text-body));
+}
+
+footer #footer-box {
+  --focus-ring: var(--secondary);
+}
+
 /* Offset anchor scroll targets so they clear the fixed navbar */
 h1[id], h2[id], h3[id], h4[id], h5[id], h6[id] {
   scroll-margin-top: 5rem;
 }
 
-/* Heading anchor links — hidden until the heading is hovered */
+/* Heading anchor links — revealed on hover or keyboard focus */
 .hanchor {
   font-size: 0.75em;
   opacity: 0;
@@ -43,7 +87,8 @@ h2:hover .hanchor,
 h3:hover .hanchor,
 h4:hover .hanchor,
 h5:hover .hanchor,
-h6:hover .hanchor {
+h6:hover .hanchor,
+.hanchor:focus-visible {
   opacity: 1;
 }
 

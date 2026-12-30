@@ -24,6 +24,7 @@
     page_navigation: التنقل بين الصفحات
 
 - nav:
+    skip_content: تخطَّ إلى المحتوى
     social: تواصل
     toggle_theme: تبديل الوضع الداكن
     translations: لغات
