@@ -3,9 +3,10 @@
 <html lang="{{ .Page.Language | default "en" }}"{{ if site.Language.Direction }} dir="{{ site.Language.Direction }}"{{ end }}{{ if ne $color_mode "auto" }} data-bs-theme="{{ $color_mode }}"{{ end }}>
     {{- partial "head.html" . -}}
     <body>
+        <a class="skip-link" href="#main-content">{{ i18n "nav.skip_content" }}</a>
         {{- partial "nav.html" . -}}
         {{- partial "header.html" . -}}
-        <main class="container" aria-label="Content">
+        <main id="main-content" class="container" tabindex="-1">
             {{- block "main" . }}{{- end }}
         </main>
         {{- partial "footer.html" . -}}

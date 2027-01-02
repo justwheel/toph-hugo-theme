@@ -5,22 +5,30 @@
     Receives a team member page as context.
 
     Supports two path formats in .Params.photo:
-      - Remote URL or absolute path (https://, //, /) — rendered as-is
-      - Asset path (pages/team/name.jpg) — Hugo-processed (resize + WebP)
+      - Remote URL or root-relative path (https://, //, /)
+      - Asset path (pages/team/name.jpg), cropped to WebP when supported
 */}}
-{{- $page := . -}}
-{{ with .Params.photo }}
-  {{ if or (hasPrefix . "/") (findRE "^(https?:)?//" .) }}
-    <img class="team-card-photo" src="{{ . }}"
-         alt="{{ $page.Title }}"{{ with $page.Params.title_text }} title="{{ . }}"{{ end }}
-         loading="lazy">
-  {{ else }}
-    {{ with resources.Get . }}
-      {{ $processed := .Fill "240x240 webp" }}
-      <img class="team-card-photo" src="{{ $processed.RelPermalink }}"
-           width="{{ $processed.Width }}" height="{{ $processed.Height }}"
-           alt="{{ $page.Title }}"{{ with $page.Params.title_text }} title="{{ . }}"{{ end }}
-           loading="lazy">
-    {{ end }}
-  {{ end }}
-{{ end }}
+{{- $src := "" -}}
+{{- $cropped := false -}}
+{{- $credit := .Params.title_text -}}
+{{- with .Params.photo -}}
+    {{- if or (hasPrefix . "/") (findRE "^https?://" .) -}}
+        {{- $src = partial "resolve-site-url.html" . -}}
+    {{- else -}}
+        {{- with resources.Get . -}}
+            {{- $photo := . -}}
+            {{- if reflect.IsImageResourceProcessable $photo -}}
+                {{- $photo = $photo.Fill "240x240 webp Smart" -}}
+                {{- $cropped = true -}}
+            {{- end -}}
+            {{- $src = $photo.RelPermalink -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- with $src }}
+    <img class="team-card-photo" src="{{ . }}" alt="" loading="lazy"
+         {{- if $cropped }} width="240" height="240"{{ end }}>
+    {{- with $credit }}
+    <p class="team-card-credit">{{ . }}</p>
+    {{- end }}
+{{- end }}

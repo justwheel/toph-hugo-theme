@@ -12,6 +12,9 @@
 {{/* --- Shared page metadata --- */}}
 
 {{- $title := $page.Title | default site.Title -}}
+{{- if eq $page.Kind "404" -}}
+    {{- $title = i18n "404_page.header" -}}
+{{- end -}}
 {{- $description := $page.Description | default ($page.Summary | plainify) | default site.Params.description -}}
 {{- $locale := site.Language.Locale | default site.Language.Lang | default "en-us" -}}
 

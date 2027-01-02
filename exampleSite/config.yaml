@@ -140,7 +140,7 @@ params:
     - pages/septima.jpg
   hero:
     shape: circle
-  favicon: /toph-hugo-theme/favicon.ico
+  favicon: /favicon.ico
   git_repo: https://github.com/justwheel/toph-hugo-theme
   team:
     page_title: "Fellow Leaders"

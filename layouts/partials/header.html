@@ -2,6 +2,8 @@
     <div class="container-fluid text-center">
         {{ if .IsHome }}
         <h1>{{ .Param "biography.name" }}</h1>
+        {{ else if eq .Kind "404" }}
+        <h1>{{ i18n "404_page.header" }}</h1>
         {{ else }}
         <h1>{{ .Title }}</h1>
         {{ end }}

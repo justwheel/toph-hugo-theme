@@ -159,13 +159,12 @@ Photos are rendered as circular, grayscale images using Hugo image processing.
      If omitted, the name links to the member's Hugo page.
     1. `photo: ""` —
      Optional image path.
-     Local asset paths (e.g., `pages/team/photo.jpg`) are processed by Hugo (square crop + WebP conversion).
-     Remote URLs (`https://...`) and absolute paths (`/img/...`) are rendered as-is.
+     Hugo crops supported image assets (e.g., `pages/team/photo.jpg`) to a square WebP and serves other assets such as SVGs as-is.
+     Remote URLs are unchanged; root-relative paths (`/img/...`) include the deployment prefix when needed.
     1. `role: ""` —
      Short descriptor displayed under the name (e.g., "Lead Engineer").
     1. `title_text: ""` —
-     Optional text for the image's `title` attribute (displayed on hover).
-     Useful for photo attribution or captions.
+     Optional photo credit or caption displayed below the image.
     1. `years: ""` —
      Lifespan or active years, displayed as metadata.
 1. Add `"team"` to `params.taxonomy_exclude` in your Hugo config.

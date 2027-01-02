@@ -1,0 +1,34 @@
+---
+title: "Navegación con teclado en Toph"
+date: 2026-12-30
+categories: ["announcements"]
+tags: ["toph", "accessibility"]
+description: "Usa el enlace para saltar al contenido e identifica el foco y la página actual."
+---
+
+Toph ofrece ahora un enlace *Ir al contenido* en todas las páginas.
+Funciona sin JavaScript y no requiere configurar el sitio.
+
+== Prueba los controles del teclado
+
+. Vuelve a cargar esta página y pulsa Tab.
+  El enlace para saltar al contenido aparece en la parte superior.
+. Pulsa Intro para mover el foco al contenido principal.
+. Pulsa Tab de nuevo para continuar por el artículo.
+  Cuando el enlace permanente de un encabezado recibe el foco, aparecen su icono y su contorno.
+  Pulsa Intro para abrir el enlace a ese encabezado.
+
+Los enlaces, los botones y los controles que muestran u ocultan contenido indican con un contorno dónde está el foco del teclado.
+
+== Oriéntate en el sitio
+
+En las listas paginadas, el enlace numerado de la página actual indica su estado a las tecnologías de asistencia.
+Si una página no existe, la página de error muestra un único encabezado y un enlace para volver al inicio en el idioma activo del sitio.
+
+Prueba a seguir el enlace a la link:{{< relref "/team" >}}[página del equipo] con el teclado.
+
+== Consulta los créditos de las fotos del equipo
+
+Las tarjetas del equipo muestran ahora los créditos debajo de las imágenes, sin necesidad de pasar el puntero por encima.
+El nombre junto a la foto identifica a la persona, por lo que los lectores de pantalla pueden omitir el retrato decorativo.
+Si mantienes un sitio con Toph, indica el crédito en el campo `title_text` de la página del miembro del equipo.

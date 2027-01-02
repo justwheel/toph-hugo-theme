@@ -92,8 +92,9 @@
     --shadow-card: var(--print-paper);
   }
 
-  /* Remove the fixed navbar entirely */
-  .navbar {
+  /* Hide screen navigation controls. */
+  .navbar,
+  .skip-link {
     display: none !important;
   }
 

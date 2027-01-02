@@ -49,6 +49,7 @@
     previous: Previous
 
 - nav:
+    skip_content: Skip to content
     social: social
     toggle_theme: Toggle theme
     translations: Translations
