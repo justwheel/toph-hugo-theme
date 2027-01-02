@@ -9,27 +9,26 @@
       - Asset path (pages/team/name.jpg), cropped to WebP when supported
 */}}
 {{- $src := "" -}}
-{{- $photo := false -}}
+{{- $cropped := false -}}
 {{- $credit := .Params.title_text -}}
 {{- with .Params.photo -}}
     {{- if or (hasPrefix . "/") (findRE "^https?://" .) -}}
         {{- $src = partial "resolve-site-url.html" . -}}
     {{- else -}}
         {{- with resources.Get . -}}
-            {{- $photo = . -}}
+            {{- $photo := . -}}
             {{- if reflect.IsImageResourceProcessable $photo -}}
                 {{- $photo = $photo.Fill "240x240 webp Smart" -}}
+                {{- $cropped = true -}}
             {{- end -}}
             {{- $src = $photo.RelPermalink -}}
         {{- end -}}
     {{- end -}}
 {{- end -}}
 {{- with $src }}
-    <figure class="team-card-portrait">
-        <img class="team-card-photo" src="{{ . }}" alt="" loading="lazy"
-             {{- if and $photo (reflect.IsImageResourceProcessable $photo) }} width="{{ $photo.Width }}" height="{{ $photo.Height }}"{{ end }}>
-        {{- with $credit }}
-        <figcaption>{{ . }}</figcaption>
-        {{- end }}
-    </figure>
+    <img class="team-card-photo" src="{{ . }}" alt="" loading="lazy"
+         {{- if $cropped }} width="240" height="240"{{ end }}>
+    {{- with $credit }}
+    <p class="team-card-credit">{{ . }}</p>
+    {{- end }}
 {{- end }}

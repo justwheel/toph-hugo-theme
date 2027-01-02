@@ -37,7 +37,7 @@
 
     {{/* --- Rebase root-relative links for subpath deployments --- */}}
 
-    {{- range findRESubmatch `(\shref=")(/[^/" ][^"]*|/)(")` $content -}}
+    {{- range findRESubmatch `(\shref=")(/[^"]*)"` $content -}}
         {{- $href := index . 2 -}}
         {{- $resolved := partial "resolve-site-url.html" $href -}}
         {{- if ne $resolved $href -}}

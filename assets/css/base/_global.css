@@ -30,11 +30,13 @@ h1 {
   clip-path: inset(50%);
 }
 
-:is(a, button, summary):focus-visible,
-.btn:focus-visible,
-.navbar-toggler:focus-visible,
-.pagination .page-link:focus-visible {
-  outline: 3px solid var(--focus-ring, currentColor);
+:root {
+  --focus-ring: var(--text-body);
+}
+
+/* Match Bootstrap's specificity where it removes focus outlines. */
+:root :focus-visible:not(main) {
+  outline: 3px solid var(--focus-ring);
   outline-offset: 4px;
 }
 
@@ -43,16 +45,15 @@ h1 {
   row-gap: 0.5rem;
 }
 
-.pagination .page-link:focus-visible {
-  --focus-ring: var(--text-body);
-}
-
 .navbar {
   --focus-ring: var(--nav-text, var(--secondary));
 }
 
-.navbar .dropdown-menu {
-  --focus-ring: var(--nav-dropdown-text, var(--text-body));
+/* At narrower widths, the menu is transparent and inherits the navbar ring. */
+@media (min-width: 992px) {
+  .navbar .dropdown-menu {
+    --focus-ring: var(--nav-dropdown-text, var(--text-body));
+  }
 }
 
 footer #footer-box {
@@ -87,9 +88,13 @@ h2:hover .hanchor,
 h3:hover .hanchor,
 h4:hover .hanchor,
 h5:hover .hanchor,
-h6:hover .hanchor,
+h6:hover .hanchor {
+  opacity: 1;
+}
+
 .hanchor:focus-visible {
   opacity: 1;
+  transition: none;
 }
 
 .hanchor:hover {

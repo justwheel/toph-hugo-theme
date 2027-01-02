@@ -43,25 +43,25 @@
   border-inline-start-color: var(--secondary);
 }
 
-.team-card-portrait {
+.team-card-credit {
   max-width: 100%;
-  margin: 0 0 1rem;
-}
-
-.team-card-portrait figcaption {
-  margin-top: 0.5rem;
+  margin: 0.5rem 0 0;
   color: var(--text-body);
   font-size: 0.8rem;
   overflow-wrap: anywhere;
 }
 
 /* Circular profile photo with grayscale filter */
-.team-card-photo {
+main .team-card-photo {
   width: 120px;
   height: 120px;
   border-radius: 50%;
   object-fit: cover;
   filter: grayscale(100%);
+}
+
+.team-card-photo ~ .team-card-body {
+  margin-top: 1rem;
 }
 
 .team-card-body {
@@ -129,7 +129,7 @@ main .team-card-name a::after {
     grid-template-columns: 1fr;
   }
 
-  .team-card-photo {
+  main .team-card-photo {
     width: 100px;
     height: 100px;
   }

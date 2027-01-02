@@ -1,6 +1,8 @@
 {{- /*
     Prefix a root-relative URL with the site's deployment path exactly once.
     Preserve the original query and fragment, and leave other URL forms alone.
+    Paths starting with the deployment prefix are treated as already resolved;
+    use relref when a section path starts with that same prefix.
 */ -}}
 {{- $url := . -}}
 {{- $prefix := strings.TrimSuffix "/" (urls.Parse site.BaseURL).Path -}}

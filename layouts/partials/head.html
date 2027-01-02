@@ -20,6 +20,8 @@
 
     {{ if .IsHome }}
     <title>{{ site.Title }}{{ with site.Params.biography.tagline }} — {{ . }}{{ end }}</title>
+    {{ else if eq .Kind "404" }}
+    <title>{{ i18n "404_page.header" }} | {{ site.Title }}</title>
     {{ else }}
     <title>{{ .Title }} | {{ site.Title }}</title>
     {{ end }}

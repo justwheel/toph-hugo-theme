@@ -82,6 +82,11 @@ main #projects-carousel .pc-fixed-height {
   width: auto;
 }
 
+#projects-carousel :is(.carousel-control-prev, .carousel-control-next, .carousel-indicators button):focus-visible {
+  opacity: 1;
+  transition: none;
+}
+
 main #projects img {
   width: auto;
 }
